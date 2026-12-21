@@ -44,6 +44,14 @@ SLUG_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,58}[a-z0-9])?$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 POST_REF_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,78}[a-z0-9])?$")
 
+# 电台内置的三首实时合成曲目（与 src/assets/js/music.js 中的 id 对应）
+DEFAULT_MUSIC_TRACKS = [
+    {"id": "afternoon", "title": "午后糖栗子"},
+    {"id": "sunlight", "title": "窗边日光"},
+    {"id": "reading", "title": "夜读"},
+]
+MAX_MUSIC_TRACKS = 30
+
 
 def load_config():
     cfg = dict(DEFAULT_CONFIG)
@@ -117,8 +125,23 @@ def init_db():
                 created_at TEXT NOT NULL,
                 expires_at INTEGER NOT NULL
             );
+
+            CREATE TABLE IF NOT EXISTS music_tracks (
+                id TEXT PRIMARY KEY,
+                kind TEXT NOT NULL,
+                title TEXT NOT NULL,
+                url TEXT,
+                sort INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_music_sort ON music_tracks(sort, created_at);
             """
         )
+        for idx, item in enumerate(DEFAULT_MUSIC_TRACKS):
+            conn.execute(
+                "INSERT OR IGNORE INTO music_tracks(id, kind, title, url, sort, created_at) VALUES(?,?,?,?,?,?)",
+                (item["id"], "synth", item["title"], None, idx, iso_now()),
+            )
         conn.commit()
     finally:
         conn.close()
@@ -342,6 +365,22 @@ def render_markdown_file(post):
     lines.append(post["body"].rstrip())
     lines.append("")
     return "\n".join(lines)
+
+
+def normalize_music_url(value):
+    url = clean_text(value, 500, "音频直链")
+    if any(ch.isspace() for ch in url):
+        raise ApiError(400, "音频直链中不能包含空格或换行")
+    try:
+        parsed = urllib.parse.urlsplit(url)
+        host = parsed.hostname
+    except ValueError:
+        raise ApiError(400, "音频直链格式不正确")
+    if parsed.scheme not in ("http", "https") or not parsed.netloc or not host:
+        raise ApiError(400, "音频直链需以 http:// 或 https:// 开头")
+    if parsed.username or parsed.password:
+        raise ApiError(400, "音频直链中不能包含账号密码")
+    return url
 
 
 def github_posts_dir():
@@ -620,6 +659,27 @@ class Handler(BaseHTTPRequestHandler):
             if method == "GET" and path == "/api/config":
                 self.handle_public_config()
                 return
+            if path == "/api/music":
+                if method == "GET":
+                    self.handle_music_list()
+                else:
+                    raise ApiError(405, "不支持的请求方式")
+                return
+            if path == "/api/admin/music":
+                if method == "POST":
+                    self.handle_music_create()
+                else:
+                    raise ApiError(405, "不支持的请求方式")
+                return
+            m = re.fullmatch(r"/api/admin/music/([A-Za-z0-9_-]{1,40})", path)
+            if m:
+                if method == "PUT":
+                    self.handle_music_rename(m.group(1))
+                elif method == "DELETE":
+                    self.handle_music_delete(m.group(1))
+                else:
+                    raise ApiError(405, "不支持的请求方式")
+                return
             if method == "POST" and path == "/api/auth/github":
                 self.handle_auth_github()
                 return
@@ -852,6 +912,80 @@ class Handler(BaseHTTPRequestHandler):
         finally:
             conn.close()
         self.send_json(200, {"comments": [dict(r) for r in rows], "count": len(rows), "total": total})
+
+    # ----- 糖栗子电台：曲目列表与管理 -----
+    def music_tracks(self):
+        conn = db_connect()
+        try:
+            rows = conn.execute(
+                "SELECT id, kind, title, url FROM music_tracks ORDER BY sort ASC, created_at ASC, id ASC"
+            ).fetchall()
+        finally:
+            conn.close()
+        tracks = []
+        for row in rows:
+            if row["kind"] == "synth":
+                tracks.append({"id": row["id"], "kind": "synth", "title": row["title"]})
+            elif row["kind"] == "url":
+                tracks.append({"id": row["id"], "kind": "url", "title": row["title"], "url": row["url"] or ""})
+        return tracks
+
+    def handle_music_list(self):
+        tracks = self.music_tracks()
+        self.send_json(200, {"tracks": tracks, "count": len(tracks)})
+
+    def handle_music_create(self):
+        self.require_admin()
+        body = self.read_json()
+        title = clean_text(body.get("title"), 40, "歌曲名称")
+        url = normalize_music_url(body.get("url"))
+        track_id = "u" + secrets.token_hex(6)
+        created_at = iso_now()
+        conn = db_connect()
+        try:
+            total = conn.execute("SELECT COUNT(*) FROM music_tracks").fetchone()[0]
+            if total >= MAX_MUSIC_TRACKS:
+                raise ApiError(400, f"曲目最多 {MAX_MUSIC_TRACKS} 首，请先删除不用的直链曲目")
+            max_sort = conn.execute("SELECT COALESCE(MAX(sort), 0) FROM music_tracks").fetchone()[0]
+            conn.execute(
+                "INSERT INTO music_tracks(id, kind, title, url, sort, created_at) VALUES(?,?,?,?,?,?)",
+                (track_id, "url", title, url, int(max_sort) + 1, created_at),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+        self.send_json(201, {"ok": True, "track": {"id": track_id, "kind": "url", "title": title, "url": url}})
+
+    def handle_music_rename(self, track_id):
+        self.require_admin()
+        body = self.read_json()
+        title = clean_text(body.get("title"), 40, "歌曲名称")
+        conn = db_connect()
+        try:
+            row = conn.execute("SELECT kind FROM music_tracks WHERE id=?", (track_id,)).fetchone()
+            if not row:
+                raise ApiError(404, "曲目不存在或已被删除")
+            kind = row["kind"]
+            conn.execute("UPDATE music_tracks SET title=? WHERE id=?", (title, track_id))
+            conn.commit()
+        finally:
+            conn.close()
+        self.send_json(200, {"ok": True, "track": {"id": track_id, "kind": kind, "title": title}})
+
+    def handle_music_delete(self, track_id):
+        self.require_admin()
+        conn = db_connect()
+        try:
+            row = conn.execute("SELECT kind FROM music_tracks WHERE id=?", (track_id,)).fetchone()
+            if not row:
+                raise ApiError(404, "曲目不存在或已被删除")
+            if row["kind"] == "synth":
+                raise ApiError(400, "内置合成曲目不能删除，只能修改名称")
+            conn.execute("DELETE FROM music_tracks WHERE id=?", (track_id,))
+            conn.commit()
+        finally:
+            conn.close()
+        self.send_json(200, {"ok": True, "id": track_id})
 
 
 def main():

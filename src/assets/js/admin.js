@@ -44,6 +44,17 @@
     commentsTotal: $("commentsTotal"),
     commentsBack: $("commentsBackBtn"),
     commentsRefresh: $("commentsRefreshBtn"),
+    openMusicBtn: $("openMusicAdmin"),
+    adminMusicCount: $("adminMusicCount"),
+    musicView: $("musicAdminView"),
+    musicList: $("musicAdminList"),
+    musicBack: $("musicBackBtn"),
+    musicRefresh: $("musicRefreshBtn"),
+    musicAddForm: $("musicAddForm"),
+    musicNewTitle: $("musicNewTitle"),
+    musicNewUrl: $("musicNewUrl"),
+    musicAddBtn: $("musicAddBtn"),
+    musicAddError: $("musicAddError"),
     editorKicker: $("editorKicker"),
     editorHeading: $("editorHeading"),
     viewOnline: $("viewOnlineBtn"),
@@ -80,7 +91,10 @@
     isNew: false,
     baseline: "",
     view: "empty",
-    previewMode: false
+    previewMode: false,
+    musicTracks: [],
+    musicPreview: null,
+    musicPreviewId: ""
   };
 
   /* ---------- 基础工具 ---------- */
@@ -318,6 +332,7 @@
 
   async function logout() {
     var current = token;
+    stopMusicPreview();
     saveToken("");
     state.user = null;
     state.current = null;
@@ -353,9 +368,12 @@
     state.isNew = false;
     el.editorView.hidden = true;
     el.commentsView.hidden = true;
+    el.musicView.hidden = true;
     el.emptyView.hidden = false;
+    stopMusicPreview();
     loadPosts();
     refreshCommentCount();
+    refreshMusicCount();
   }
 
   /* ---------- 文章列表 ---------- */
@@ -535,6 +553,8 @@
     el.emptyView.hidden = view !== "empty";
     el.editorView.hidden = view !== "editor";
     el.commentsView.hidden = view !== "comments";
+    el.musicView.hidden = view !== "music";
+    if (view !== "music") stopMusicPreview();
     state.view = view;
   }
 
@@ -929,6 +949,310 @@
     }
   }
 
+  /* ---------- 电台管理 ---------- */
+  async function refreshMusicCount() {
+    try {
+      var data = await apiFetch("/music");
+      state.musicTracks = data.tracks || [];
+      el.adminMusicCount.textContent = String(state.musicTracks.length);
+    } catch (err) {
+      if (handleAuthError(err)) return;
+      el.adminMusicCount.textContent = "—";
+    }
+  }
+
+  function stopMusicPreview() {
+    if (state.musicPreview) {
+      try { state.musicPreview.pause(); } catch (e) {}
+      state.musicPreview = null;
+    }
+    state.musicPreviewId = "";
+    if (el.musicList) {
+      Array.prototype.forEach.call(el.musicList.querySelectorAll(".music-admin-preview"), function (btn) {
+        btn.textContent = "试听";
+        btn.classList.remove("is-playing");
+        btn.setAttribute("aria-pressed", "false");
+      });
+    }
+  }
+
+  function toggleMusicPreview(track, btn) {
+    if (!track || !track.url) return;
+    if (state.musicPreview && state.musicPreviewId === track.id) {
+      stopMusicPreview();
+      return;
+    }
+    stopMusicPreview();
+    var audio = new Audio(track.url);
+    audio.volume = 0.6;
+    state.musicPreview = audio;
+    state.musicPreviewId = track.id;
+    btn.textContent = "停止试听";
+    btn.classList.add("is-playing");
+    btn.setAttribute("aria-pressed", "true");
+    audio.addEventListener("ended", function () {
+      if (state.musicPreview === audio) stopMusicPreview();
+    });
+    audio.addEventListener("error", function () {
+      if (state.musicPreview !== audio) return;
+      stopMusicPreview();
+      toast("这首直链无法播放，请检查链接地址", "error");
+    });
+    var p = audio.play();
+    if (p && p.catch) {
+      p.catch(function (err) {
+        if (!err || err.name === "AbortError") return;
+        if (state.musicPreview !== audio) return;
+        stopMusicPreview();
+        if (err.name === "NotAllowedError") {
+          toast("浏览器阻止了试听，请再点一次试听按钮", "error");
+        }
+      });
+    }
+  }
+
+  async function openMusicView() {
+    if (state.view === "editor" && !confirmDiscard()) return;
+    state.current = null;
+    state.isNew = false;
+    renderPostList();
+    hideMusicAddError();
+    showOnly("music");
+    await loadAdminMusic();
+  }
+
+  async function loadAdminMusic() {
+    stopMusicPreview();
+    el.musicList.textContent = "";
+    var loading = document.createElement("p");
+    loading.className = "comments-admin-empty";
+    loading.textContent = "正在读取曲目…";
+    el.musicList.appendChild(loading);
+    try {
+      var data = await apiFetch("/music");
+      state.musicTracks = data.tracks || [];
+      el.adminMusicCount.textContent = String(state.musicTracks.length);
+      renderAdminMusic(state.musicTracks);
+    } catch (err) {
+      if (handleAuthError(err)) return;
+      el.musicList.textContent = "";
+      var errorP = document.createElement("p");
+      errorP.className = "comments-admin-empty";
+      errorP.textContent = "曲目加载失败：" + err.message;
+      el.musicList.appendChild(errorP);
+    }
+  }
+
+  function renderAdminMusic(tracks) {
+    el.musicList.textContent = "";
+    if (!tracks.length) {
+      var empty = document.createElement("p");
+      empty.className = "comments-admin-empty";
+      empty.textContent = "还没有曲目。";
+      el.musicList.appendChild(empty);
+      return;
+    }
+    tracks.forEach(function (track, index) {
+      var item = document.createElement("article");
+      item.className = "music-admin-item";
+      item.dataset.id = track.id || "";
+
+      var num = document.createElement("span");
+      num.className = "music-admin-num";
+      num.textContent = ("0" + (index + 1)).slice(-2);
+      item.appendChild(num);
+
+      var main = document.createElement("div");
+      main.className = "music-admin-main";
+
+      var top = document.createElement("div");
+      top.className = "music-admin-top";
+
+      var input = document.createElement("input");
+      input.type = "text";
+      input.className = "field-input music-admin-title";
+      input.maxLength = 40;
+      input.value = track.title || "";
+      input.setAttribute("aria-label", "《" + (track.title || "") + "》的歌曲名称");
+      top.appendChild(input);
+
+      var badge = document.createElement("span");
+      badge.className = "music-admin-badge " + (track.kind === "url" ? "is-url" : "is-synth");
+      badge.textContent = track.kind === "url" ? "直链曲目" : "内置合成";
+      top.appendChild(badge);
+      main.appendChild(top);
+
+      var desc = document.createElement("p");
+      desc.className = "music-admin-url";
+      if (track.kind === "url") {
+        var urlLink = document.createElement("a");
+        urlLink.href = track.url;
+        urlLink.target = "_blank";
+        urlLink.rel = "noopener noreferrer";
+        urlLink.textContent = track.url;
+        desc.appendChild(urlLink);
+      } else {
+        desc.textContent = "浏览器实时合成的原创轻音乐（无音频文件）";
+      }
+      main.appendChild(desc);
+      item.appendChild(main);
+
+      var actions = document.createElement("div");
+      actions.className = "music-admin-actions";
+
+      var save = document.createElement("button");
+      save.type = "button";
+      save.className = "btn btn-ghost btn-sm music-admin-save";
+      save.textContent = "保存名称";
+      save.disabled = true;
+      actions.appendChild(save);
+
+      input.addEventListener("input", function () {
+        save.disabled = !input.value.trim() || input.value.trim() === track.title;
+      });
+      input.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          if (!save.disabled) saveMusicTitle(track, input, save);
+        }
+      });
+      save.addEventListener("click", function () { saveMusicTitle(track, input, save); });
+
+      if (track.kind === "url") {
+        var preview = document.createElement("button");
+        preview.type = "button";
+        preview.className = "btn btn-ghost btn-sm music-admin-preview";
+        preview.textContent = "试听";
+        preview.setAttribute("aria-pressed", "false");
+        preview.addEventListener("click", function () { toggleMusicPreview(track, preview); });
+        actions.appendChild(preview);
+
+        var del = document.createElement("button");
+        del.type = "button";
+        del.className = "btn btn-ghost btn-sm music-admin-delete";
+        del.textContent = "删除";
+        del.addEventListener("click", function () { deleteMusicTrack(track, del); });
+        actions.appendChild(del);
+      }
+
+      item.appendChild(actions);
+      el.musicList.appendChild(item);
+    });
+  }
+
+  async function saveMusicTitle(track, input, btn) {
+    var title = input.value.trim();
+    if (!title) {
+      toast("歌曲名称不能为空", "error");
+      input.focus();
+      return;
+    }
+    if (title.length > 40) {
+      toast("歌曲名称不能超过 40 个字", "error");
+      input.focus();
+      return;
+    }
+    if (title === track.title) return;
+    btn.disabled = true;
+    btn.textContent = "保存中…";
+    try {
+      var data = await apiFetch("/admin/music/" + encodeURIComponent(track.id), {
+        method: "PUT",
+        body: { title: title }
+      });
+      var saved = (data && data.track && data.track.title) || title;
+      track.title = saved;
+      input.value = saved;
+      toast("歌名已更新为《" + saved + "》", "success");
+      btn.textContent = "已保存";
+      btn.disabled = true;
+      window.setTimeout(function () {
+        if (btn.isConnected) btn.textContent = "保存名称";
+      }, 1800);
+    } catch (err) {
+      btn.textContent = "保存名称";
+      if (handleAuthError(err)) return;
+      btn.disabled = false;
+      toast(err.message || "保存失败，请稍后重试", "error");
+    }
+  }
+
+  async function deleteMusicTrack(track, btn) {
+    if (!window.confirm("确定删除直链曲目《" + track.title + "》吗？删除后读者播放器中将不再出现。")) return;
+    if (btn) btn.disabled = true;
+    if (state.musicPreviewId === track.id) stopMusicPreview();
+    try {
+      await apiFetch("/admin/music/" + encodeURIComponent(track.id), { method: "DELETE" });
+      toast("曲目已删除", "success");
+      await loadAdminMusic();
+    } catch (err) {
+      if (handleAuthError(err)) return;
+      if (btn) btn.disabled = false;
+      toast(err.message || "删除失败，请稍后重试", "error");
+    }
+  }
+
+  function hideMusicAddError() {
+    if (!el.musicAddError) return;
+    el.musicAddError.hidden = true;
+    el.musicAddError.textContent = "";
+  }
+
+  function showMusicAddError(message) {
+    if (!el.musicAddError) return;
+    el.musicAddError.textContent = message;
+    el.musicAddError.hidden = false;
+  }
+
+  async function addMusicTrack(event) {
+    if (event) event.preventDefault();
+    if (!el.musicAddBtn || el.musicAddBtn.disabled) return;
+    hideMusicAddError();
+    var title = el.musicNewTitle.value.trim();
+    var url = el.musicNewUrl.value.trim();
+    if (!title) {
+      showMusicAddError("请填写歌曲名称（最多 40 个字）");
+      el.musicNewTitle.focus();
+      return;
+    }
+    if (title.length > 40) {
+      showMusicAddError("歌曲名称不能超过 40 个字");
+      el.musicNewTitle.focus();
+      return;
+    }
+    if (/\s/.test(url)) {
+      showMusicAddError("音频直链中不能包含空格或换行");
+      el.musicNewUrl.focus();
+      return;
+    }
+    if (!/^https?:\/\/[^\s/]+/i.test(url)) {
+      showMusicAddError("请填写以 http:// 或 https:// 开头的音频直链");
+      el.musicNewUrl.focus();
+      return;
+    }
+    if (url.length > 500) {
+      showMusicAddError("音频直链不能超过 500 个字符");
+      el.musicNewUrl.focus();
+      return;
+    }
+    el.musicAddBtn.disabled = true;
+    var originalLabel = el.musicAddBtn.textContent;
+    el.musicAddBtn.textContent = "添加中…";
+    try {
+      await apiFetch("/admin/music", { method: "POST", body: { title: title, url: url } });
+      el.musicNewTitle.value = "";
+      el.musicNewUrl.value = "";
+      toast("已添加曲目《" + title + "》", "success");
+      await loadAdminMusic();
+    } catch (err) {
+      if (handleAuthError(err)) return;
+      showMusicAddError(err.message || "添加失败，请稍后重试");
+    } finally {
+      el.musicAddBtn.disabled = false;
+      el.musicAddBtn.textContent = originalLabel;
+    }
+  }
+
   /* ---------- 事件绑定 ---------- */
   el.loginBtn.addEventListener("click", startGithubLogin);
   el.logoutBtn.addEventListener("click", function () {
@@ -942,6 +1266,12 @@
   el.openCommentsBtn.addEventListener("click", openCommentsView);
   el.commentsBack.addEventListener("click", showEmptyView);
   el.commentsRefresh.addEventListener("click", loadAdminComments);
+  el.openMusicBtn.addEventListener("click", openMusicView);
+  el.musicBack.addEventListener("click", showEmptyView);
+  el.musicRefresh.addEventListener("click", loadAdminMusic);
+  el.musicAddForm.addEventListener("submit", addMusicTrack);
+  el.musicNewTitle.addEventListener("input", hideMusicAddError);
+  el.musicNewUrl.addEventListener("input", hideMusicAddError);
   el.postSearch.addEventListener("input", renderPostList);
 
   el.slug.addEventListener("input", function () {

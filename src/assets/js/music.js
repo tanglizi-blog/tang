@@ -1,5 +1,6 @@
-/* 糖栗子 · 背景音乐播放器（原创轻音乐，实时合成，无外部音频文件）
-   曲目均为代码合成的循环小曲，点击播放后由 Web Audio API 现场演奏。 */
+/* 糖栗子 · 背景音乐播放器
+   内置三首由 Web Audio API 实时合成的原创轻音乐，也支持后台配置的音频直链（HTMLAudioElement 播放）。
+   曲目名称与直链曲目由后台「电台管理」维护，前端从博客后端读取，读取失败时回退到内置曲目。 */
 (function () {
   "use strict";
 
@@ -13,6 +14,9 @@
   }
 
   var $ = function (id) { return document.getElementById(id); };
+  var API = String(root.dataset.api || "").replace(/\/+$/, "");
+  var SHARECODE = root.dataset.sharecode || "";
+  var noteEl = $("musicNote");
   var fab = $("musicFab");
   var panel = $("musicPanel");
   var playBtn = $("musicPlay");
@@ -261,12 +265,24 @@
 
   TRACKS.forEach(function (t, i) { buildEvents(t, 11 + i * 17); });
 
+  var SYNTH_BY_ID = {};
+  TRACKS.forEach(function (t) { SYNTH_BY_ID[t.id] = t; });
+
+  function defaultPlaylist() {
+    return TRACKS.map(function (t) {
+      return { id: t.id, kind: "synth", title: t.title, synth: t };
+    });
+  }
+
   /* ---------- 2. 音频引擎 ---------- */
   var eng = null;
+  var audio = null;
   var playing = false;
   var started = false;
+  var playlist = defaultPlaylist();
   var current = 0;
-  var track = TRACKS[0];
+  var track = playlist[0];
+  var synth = track.synth;
   var events = [];
   var beatSec = 0.5;
   var loopDur = 40;
@@ -279,11 +295,25 @@
   var suspendTimer = null;
   var resumeWanted = false;
   var resumeHandler = null;
+  var urlFailures = 0;
   var uid = 0;
 
-  var savedTrack = parseInt(readStore("localStorage", KEYS.track), 10);
-  if (!isNaN(savedTrack) && savedTrack >= 0 && savedTrack < TRACKS.length) current = savedTrack;
-  track = TRACKS[current];
+  var savedTrack = readStore("localStorage", KEYS.track);
+  var pendingTrackId = null;
+  if (savedTrack) {
+    var savedIdx = -1;
+    for (var si = 0; si < playlist.length; si++) {
+      if (playlist[si].id === savedTrack) { savedIdx = si; break; }
+    }
+    if (savedIdx < 0 && /^\d+$/.test(savedTrack)) {
+      var numIdx = parseInt(savedTrack, 10);
+      if (numIdx >= 0 && numIdx < playlist.length) savedIdx = numIdx;
+    }
+    if (savedIdx >= 0) current = savedIdx;
+    else pendingTrackId = savedTrack; // 可能是上次保存的直链曲目，等远端歌单返回后再定位
+  }
+  track = playlist[current];
+  synth = track.synth || null;
 
   var savedVol = parseFloat(readStore("localStorage", KEYS.volume));
   if (!isNaN(savedVol) && savedVol >= 0 && savedVol <= 1) volume = savedVol;
@@ -512,10 +542,10 @@
 
   /* ---------- 3. 播放调度 ---------- */
   function startTrack() {
-    track = TRACKS[current];
-    events = track.events;
-    beatSec = track.beatSec;
-    loopDur = track.loopDur;
+    synth = track.synth;
+    events = synth.events;
+    beatSec = synth.beatSec;
+    loopDur = synth.loopDur;
     loopStart = eng.ctx.currentTime + 0.08;
     loopIter = 0;
     eventIdx = 0;
@@ -569,14 +599,70 @@
     g.exponentialRampToValueAtTime(up ? Math.max(0.0002, targetGain()) : 0.0001, now + seconds);
   }
 
-  function play() {
-    if (playing) return;
-    var e = ensureAudio();
-    if (!e) return;
+  function clearSuspendTimer() {
     if (suspendTimer) {
       window.clearTimeout(suspendTimer);
       suspendTimer = null;
     }
+  }
+
+  function suspendEngineSoon() {
+    if (!eng) return;
+    var ctx = eng.ctx;
+    clearSuspendTimer();
+    suspendTimer = window.setTimeout(function () {
+      suspendTimer = null;
+      if (!playing && ctx.state === "running") {
+        var p = ctx.suspend();
+        if (p && p.catch) p.catch(function () {});
+      }
+    }, 130);
+  }
+
+  function ensureAudioEl() {
+    if (audio) return audio;
+    audio = new Audio();
+    audio.preload = "none";
+    audio.volume = Math.max(0, Math.min(1, volume));
+    audio.addEventListener("playing", function () {
+      urlFailures = 0;
+      setNote("");
+    });
+    audio.addEventListener("ended", function () {
+      if (!playing) return;
+      changeTrack(1);
+    });
+    audio.addEventListener("error", handleAudioFailure);
+    audio.addEventListener("loadedmetadata", function () {
+      if (track && track.kind === "url") updateProgress();
+    });
+    audio.addEventListener("durationchange", function () {
+      if (track && track.kind === "url") updateProgress();
+    });
+    return audio;
+  }
+
+  function handleAudioFailure() {
+    if (!playing || !track || track.kind !== "url") return;
+    if (!audio || audio.dataset.trackId !== track.id) return;
+    urlFailures++;
+    if (urlFailures < playlist.length) {
+      // 这首直链放不了，自动试试下一首
+      changeTrack(1, true);
+      return;
+    }
+    playing = false;
+    disarmResume();
+    writeStore("sessionStorage", KEYS.resume, null);
+    updatePlayingUI();
+    updateProgress();
+    setNote("音频直链暂时无法播放，请稍后再试");
+  }
+
+  function playSynth() {
+    var e = ensureAudio();
+    if (!e) return;
+    clearSuspendTimer();
     disarmResume();
     if (e.ctx.state === "suspended") {
       var p = e.ctx.resume();
@@ -584,6 +670,7 @@
     }
     if (!started) startTrack();
     playing = true;
+    urlFailures = 0;
     fadeGain(true, 0.22);
     startScheduler();
     writeStore("sessionStorage", KEYS.resume, "1");
@@ -591,23 +678,60 @@
     loopProgress();
   }
 
+  function playUrl() {
+    var el = ensureAudioEl();
+    disarmResume();
+    setNote("");
+    if (urlFailures >= playlist.length) urlFailures = 0;
+    if (el.dataset.trackId !== track.id) {
+      el.pause();
+      el.src = track.url;
+      el.dataset.trackId = track.id;
+      el.load();
+    }
+    el.volume = Math.max(0, Math.min(1, volume));
+    playing = true;
+    writeStore("sessionStorage", KEYS.resume, "1");
+    updatePlayingUI();
+    loopProgress();
+    var p = el.play();
+    if (p && p.catch) {
+      p.catch(function (err) {
+        if (!err || err.name === "AbortError") return;
+        if (err.name === "NotAllowedError") {
+          if (playing && track && track.kind === "url") {
+            playing = false;
+            disarmResume();
+            writeStore("sessionStorage", KEYS.resume, null);
+            updatePlayingUI();
+            updateProgress();
+            setNote("浏览器阻止了自动播放，请点击播放按钮");
+          }
+        }
+        // 其它错误由音频元素的 error 事件统一处理（自动跳过或提示）
+      });
+    }
+  }
+
+  function play() {
+    if (playing || !track) return;
+    if (track.kind === "synth") playSynth();
+    else playUrl();
+  }
+
   function pause() {
     if (!playing) return;
     playing = false;
-    stopScheduler();
     disarmResume();
     writeStore("sessionStorage", KEYS.resume, null);
-    if (eng) {
-      fadeGain(false, 0.1);
-      var ctx = eng.ctx;
-      if (suspendTimer) window.clearTimeout(suspendTimer);
-      suspendTimer = window.setTimeout(function () {
-        suspendTimer = null;
-        if (!playing && ctx.state === "running") {
-          var p = ctx.suspend();
-          if (p && p.catch) p.catch(function () {});
-        }
-      }, 130);
+    if (track && track.kind === "url") {
+      if (audio) audio.pause();
+    } else {
+      stopScheduler();
+      if (eng) {
+        fadeGain(false, 0.1);
+        suspendEngineSoon();
+      }
     }
     updatePlayingUI();
     updateProgress();
@@ -619,21 +743,33 @@
   }
 
   function selectTrack(index) {
-    stopScheduler();
-    current = (index + TRACKS.length) % TRACKS.length;
-    track = TRACKS[current];
-    writeStore("localStorage", KEYS.track, String(current));
+    pendingTrackId = null;
+    var target = ((index % playlist.length) + playlist.length) % playlist.length;
+    current = target;
+    track = playlist[current];
+    synth = track.synth || null;
+    writeStore("localStorage", KEYS.track, track.id);
     started = false;
     updateTrackUI();
-    if (playing) {
-      startTrack();
-      startScheduler();
-    }
+    updateProgress();
   }
 
-  function changeTrack(delta) {
+  function changeTrack(delta, keepFailures) {
     var continuePlaying = playing || resumeWanted;
+    if (playing) {
+      playing = false;
+      stopScheduler();
+      if (track && track.kind === "url") {
+        if (audio) audio.pause();
+      } else if (eng) {
+        fadeGain(false, 0.1);
+        suspendEngineSoon();
+      }
+    }
+    if (!keepFailures) urlFailures = 0;
+    disarmResume();
     selectTrack(current + delta);
+    setNote("");
     if (continuePlaying) play();
   }
 
@@ -647,10 +783,19 @@
     return pad2(Math.floor(sec / 60)) + ":" + pad2(sec % 60);
   }
 
+  function setNote(text) {
+    if (!noteEl) return;
+    noteEl.textContent = text || "";
+    noteEl.hidden = !text;
+  }
+
   function updateTrackUI() {
+    if (!track) return;
     titleEl.textContent = track.title;
-    indexEl.textContent = pad2(current + 1) + " / " + pad2(TRACKS.length);
-    durationEl.textContent = formatTime(track.loopDur);
+    titleEl.title = track.title;
+    indexEl.textContent = pad2(current + 1) + " / " + pad2(playlist.length);
+    root.dataset.trackKind = track.kind;
+    durationEl.textContent = track.kind === "synth" ? formatTime(track.synth.loopDur) : "--:--";
     elapsedEl.textContent = "00:00";
     progressEl.style.width = "0%";
   }
@@ -676,6 +821,27 @@
   }
 
   function updateProgress() {
+    if (!track) return;
+    if (track.kind === "url") {
+      var el = audio;
+      if (!el || el.dataset.trackId !== track.id) {
+        elapsedEl.textContent = "00:00";
+        durationEl.textContent = "--:--";
+        progressEl.style.width = "0%";
+        return;
+      }
+      var cur = el.currentTime || 0;
+      elapsedEl.textContent = formatTime(cur);
+      var dur = el.duration;
+      if (isFinite(dur) && dur > 0) {
+        durationEl.textContent = formatTime(dur);
+        progressEl.style.width = Math.min(100, (cur / dur) * 100).toFixed(2) + "%";
+      } else {
+        durationEl.textContent = "直播";
+        progressEl.style.width = "0%";
+      }
+      return;
+    }
     if (!eng || !started) {
       elapsedEl.textContent = "00:00";
       progressEl.style.width = "0%";
@@ -731,6 +897,100 @@
     window.addEventListener("keydown", resumeHandler, true);
   }
 
+  /* ---------- 5. 远端歌单（后台可改歌名、添加音频直链） ---------- */
+  function applyRemotePlaylist(remote) {
+    if (!remote || !remote.length) return;
+    var next = [];
+    var seen = {};
+    remote.forEach(function (item) {
+      if (!item || typeof item.id !== "string" || seen[item.id]) return;
+      if (item.kind === "synth") {
+        var s = SYNTH_BY_ID[item.id];
+        if (!s) return;
+        seen[item.id] = true;
+        var st = String(item.title || "").trim();
+        next.push({ id: s.id, kind: "synth", title: st || s.title, synth: s });
+      } else if (item.kind === "url" && item.url) {
+        seen[item.id] = true;
+        var ut = String(item.title || "").trim();
+        next.push({ id: item.id, kind: "url", title: ut || "未命名曲目", url: String(item.url) });
+      }
+    });
+    // 内置合成曲目始终保留，避免远端数据异常时无法播放
+    TRACKS.forEach(function (s) {
+      if (!seen[s.id]) next.push({ id: s.id, kind: "synth", title: s.title, synth: s });
+    });
+    if (!next.length) return;
+
+    var desiredId = pendingTrackId || (track ? track.id : "");
+    pendingTrackId = null;
+    var oldTrackId = track ? track.id : "";
+    var oldIndex = current;
+    var found = -1;
+    for (var i = 0; i < next.length; i++) {
+      if (next[i].id === desiredId) { found = i; break; }
+    }
+    playlist = next;
+    if (found >= 0) {
+      current = found;
+      track = playlist[current];
+      synth = track.synth || null;
+      if (track.id !== oldTrackId && playing) {
+        // 播放中被切换到上次保存的曲目（如直链曲目）：先停当前声源，再用新曲目继续
+        playing = false;
+        stopScheduler();
+        if (audio) audio.pause();
+        if (eng) {
+          fadeGain(false, 0.1);
+          suspendEngineSoon();
+        }
+        started = false;
+        urlFailures = 0;
+        updateTrackUI();
+        updateProgress();
+        play();
+        return;
+      }
+      if (!playing) {
+        updateTrackUI();
+        updateProgress();
+      } else {
+        titleEl.textContent = track.title;
+        titleEl.title = track.title;
+        indexEl.textContent = pad2(current + 1) + " / " + pad2(playlist.length);
+      }
+      return;
+    }
+    // 目标曲目已不在歌单中：改用列表中相邻的一首
+    current = Math.max(0, Math.min(oldIndex, playlist.length - 1));
+    track = playlist[current];
+    synth = track.synth || null;
+    started = false;
+    urlFailures = 0;
+    if (playing) {
+      playing = false;
+      stopScheduler();
+      if (audio) audio.pause();
+      if (eng) fadeGain(false, 0.1);
+      updateTrackUI();
+      play();
+    } else {
+      updateTrackUI();
+      updateProgress();
+    }
+  }
+
+  function loadPlaylist() {
+    if (!API || !window.fetch) return;
+    var url = API + "/music" + (SHARECODE ? "?sharecode=" + encodeURIComponent(SHARECODE) : "");
+    fetch(url, { headers: { Accept: "application/json" } })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (data) {
+        if (data && data.tracks && data.tracks.length) applyRemotePlaylist(data.tracks);
+      })
+      .catch(function () {});
+  }
+
   /* 绑定事件 */
   fab.addEventListener("click", function () { setOpen(true, true); });
   minBtn.addEventListener("click", function () { setOpen(false, true); });
@@ -750,7 +1010,8 @@
     volume = v;
     writeStore("localStorage", KEYS.volume, String(v));
     updateVolumeUI();
-    if (eng && playing) {
+    if (audio) audio.volume = v;
+    if (eng && playing && track && track.kind === "synth") {
       var ctx = eng.ctx;
       var g = eng.master.gain;
       var now = ctx.currentTime;
@@ -766,6 +1027,7 @@
   updatePlayingUI();
   if (readStore("localStorage", KEYS.open) === "1") setOpen(true, false);
   else setOpen(false, false);
+  loadPlaylist();
 
   if (readStore("sessionStorage", KEYS.resume) === "1") {
     resumeWanted = true;

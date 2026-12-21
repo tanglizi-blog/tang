@@ -2216,6 +2216,7 @@ dd {
 
 .music-title {
   margin-top: 2px;
+  display: -webkit-box;
   overflow: hidden;
   color: var(--ink);
   font-family: var(--font-serif);
@@ -2224,7 +2225,23 @@ dd {
   line-height: 1.35;
   letter-spacing: 0.02em;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.music-note {
+  margin: 8px 2px 0;
+  color: var(--accent-strong);
+  font-size: 0.72rem;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.music-note[hidden] {
+  display: none;
 }
 
 .music-min {
