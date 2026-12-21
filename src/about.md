@@ -9,7 +9,7 @@ description: 关于博主，也关于这个小站。
 
 白天写代码，晚上读书写字。喜欢把复杂的事情讲简单，也相信记录本身就是一种思考。
 
-这个博客叫「拾光集」，取「拾起时光」的意思。这里没有推荐算法，也没有更新 KPI，只有一些想认真写下来的文字。
+这个博客叫「糖栗子」，希望这里的文字像刚出锅的糖炒栗子：热乎、踏实，带一点甜。这里没有推荐算法，也没有更新 KPI，只有一些想认真写下来的文字。
 
 ## 这个博客
 
@@ -21,7 +21,7 @@ description: 关于博主，也关于这个小站。
 ## 联系我
 
 - 邮箱：[hello@example.com](mailto:hello@example.com)
-- GitHub：[github.com/yourname](https://github.com/yourname)
+- GitHub：[github.com/t907584322](https://github.com/t907584322)
 - RSS：[/feed.xml](/feed.xml)
 
 ## 关于内容

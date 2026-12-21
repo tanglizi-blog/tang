@@ -1,4 +1,4 @@
-# 拾光集 · 个人博客
+# 糖栗子 · 个人博客
 
 一个用 [Eleventy](https://www.11ty.dev/) 构建、托管在 GitHub Pages 的静态个人博客。没有数据库、没有后端，写一篇 Markdown 再 `git push`，GitHub 就会自动帮你发布上线。
 
@@ -9,8 +9,8 @@
 
 ## 已上线
 
-- 博客地址：<https://t907584322.github.io/>
-- 仓库地址：<https://github.com/t907584322/t907584322.github.io>
+- 博客地址：<https://t907584322.github.io/tangblog/>
+- 仓库地址：<https://github.com/t907584322/tangblog>
 - 已启用 GitHub Pages（Source 为 **GitHub Actions**）；之后每次把修改推送到 `main` 分支，Actions 会自动重新构建并发布，通常 1 分钟左右生效。
 
 ## 特性
