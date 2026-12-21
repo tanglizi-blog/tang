@@ -9,8 +9,8 @@
 
 ## 已上线
 
-- 博客地址：<https://tanglizi-blog.github.io/blog/>
-- 仓库地址：<https://github.com/tanglizi-blog/blog>
+- 博客地址：<https://tanglizi-blog.github.io/tang/>
+- 仓库地址：<https://github.com/tanglizi-blog/tang>
 - 已启用 GitHub Pages（Source 为 **GitHub Actions**）；之后每次把修改推送到 `main` 分支，Actions 会自动重新构建并发布，通常 1 分钟左右生效。
 
 ## 特性
@@ -44,7 +44,7 @@ npm run build    # 只构建一次，产物输出到 _site/
 登录 GitHub，点击右上角 **+ → New repository**：
 
 - **Repository name** 填 `你的用户名.github.io`（例如 `xiaoming.github.io`），博客地址就是 `https://xiaoming.github.io/`；
-- 想用别的仓库名（例如 `blog`）也可以，博客地址会变成 `https://xiaoming.github.io/blog/`，部署时会自动适配，不用改代码；
+- 想用别的仓库名（例如 `tang`）也可以，博客地址会变成 `https://xiaoming.github.io/tang/`，部署时会自动适配，不用改代码；
 - 可见性选 **Public**，不要勾选 README、.gitignore、License。
 
 ### 第 2 步：推送代码
