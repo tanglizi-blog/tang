@@ -1,0 +1,19 @@
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="{{ '/' | url }}" aria-label="{{ site.title }} 首页">
+      <span class="brand-mark" aria-hidden="true">拾</span>
+      <span class="brand-name">{{ site.title }}</span>
+    </a>
+
+    <nav class="site-nav" aria-label="主导航">
+      <a class="nav-link{% if page.url == '/' %} is-active{% endif %}" href="{{ '/' | url }}"{% if page.url == '/' %} aria-current="page"{% endif %}>首页</a>
+      <a class="nav-link{% if page.url == '/archive/' %} is-active{% endif %}" href="{{ '/archive/' | url }}"{% if page.url == '/archive/' %} aria-current="page"{% endif %}>归档</a>
+      <a class="nav-link{% if page.url == '/tags/' %} is-active{% endif %}" href="{{ '/tags/' | url }}"{% if page.url == '/tags/' %} aria-current="page"{% endif %}>标签</a>
+      <a class="nav-link{% if page.url == '/about/' %} is-active{% endif %}" href="{{ '/about/' | url }}"{% if page.url == '/about/' %} aria-current="page"{% endif %}>关于</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换深浅色主题" title="切换深浅色主题">
+        <svg class="icon icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="icon icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.2v2.2M12 19.6v2.2M4.2 12H2M22 12h-2.2M5.6 5.6 4.1 4.1M19.9 19.9l-1.5-1.5M18.4 5.6l1.5-1.5M4.1 19.9l1.5-1.5"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>

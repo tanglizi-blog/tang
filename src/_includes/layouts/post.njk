@@ -1,0 +1,51 @@
+---
+layout: layouts/base.njk
+bodyClass: is-post
+ogtype: article
+---
+<article class="post">
+  <header class="post-head">
+    <div class="post-kicker">
+      <time class="post-date" datetime="{{ page.date | isoDate }}">{{ page.date | niceDate }}</time>
+      <span class="dot" aria-hidden="true">·</span>
+      <span>约 {{ content | readingTime }} 分钟读完</span>
+    </div>
+    <h1 class="post-title">{{ title }}</h1>
+    {% if description %}<p class="post-subtitle">{{ description }}</p>{% endif %}
+    {% if tags %}
+    <ul class="tag-list post-tags">
+      {% for t in tags %}
+      <li><a class="chip" href="{{ '/tags/' | url }}#{{ t }}"># {{ t }}</a></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </header>
+
+  <div class="prose post-body">{{ content | safe }}</div>
+
+  <footer class="post-foot">
+    <p class="post-end" aria-hidden="true">· 完 ·</p>
+    {% set nb = collections.posts | neighbors(page.url) %}
+    {% if nb.newer or nb.older %}
+    <nav class="post-nav" aria-label="相邻文章">
+      {% if nb.newer %}
+      <a class="post-nav-item post-nav-prev" href="{{ nb.newer.url | url }}">
+        <span class="post-nav-label">← 较新的一篇</span>
+        <span class="post-nav-title">{{ nb.newer.data.title }}</span>
+      </a>
+      {% else %}
+      <span class="post-nav-item is-empty" aria-hidden="true"></span>
+      {% endif %}
+      {% if nb.older %}
+      <a class="post-nav-item post-nav-next" href="{{ nb.older.url | url }}">
+        <span class="post-nav-label">较早的一篇 →</span>
+        <span class="post-nav-title">{{ nb.older.data.title }}</span>
+      </a>
+      {% else %}
+      <span class="post-nav-item is-empty" aria-hidden="true"></span>
+      {% endif %}
+    </nav>
+    {% endif %}
+    <p class="post-back"><a href="{{ '/' | url }}">← 回到首页</a></p>
+  </footer>
+</article>

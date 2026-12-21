@@ -1,0 +1,11 @@
+# 依赖与构建产物
+node_modules/
+_site/
+
+# 本地缓存 / 日志 / 编辑器
+.cache/
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,28 @@
+---
+permalink: /feed.xml
+eleventyExcludeFromCollections: true
+---
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="zh-CN">
+  <title>{{ site.title }} · {{ site.tagline }}</title>
+  <subtitle>{{ site.description }}</subtitle>
+  <link href="{{ '/feed.xml' | url | absoluteUrl(site.url) }}" rel="self" type="application/atom+xml"/>
+  <link href="{{ '/' | url | absoluteUrl(site.url) }}" rel="alternate" type="text/html"/>
+  <updated>{% if collections.posts | length %}{{ collections.posts[0].date | rfc3339 }}{% else %}{{ build.year }}-01-01T00:00:00.000Z{% endif %}</updated>
+  <id>{{ '/' | url | absoluteUrl(site.url) }}</id>
+  <author>
+    <name>{{ site.author }}</name>
+  </author>
+  {%- for post in collections.posts %}
+  {%- set postUrl = post.url | url | absoluteUrl(site.url) %}
+  <entry>
+    <title>{{ post.data.title }}</title>
+    <link href="{{ postUrl }}" rel="alternate" type="text/html"/>
+    <id>{{ postUrl }}</id>
+    <published>{{ post.date | rfc3339 }}</published>
+    <updated>{{ post.date | rfc3339 }}</updated>
+    <summary>{{ post.data.description | default(post.templateContent | excerpt(120)) }}</summary>
+    <content type="html">{{ post.templateContent | absoluteHtml(site.url, '/' | url) }}</content>
+  </entry>
+  {%- endfor %}
+</feed>

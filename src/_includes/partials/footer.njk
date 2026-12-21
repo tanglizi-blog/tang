@@ -1,0 +1,22 @@
+<footer class="site-footer">
+  <div class="wrap footer-top">
+    <div class="footer-brand">
+      <a class="brand" href="{{ '/' | url }}">
+        <span class="brand-mark" aria-hidden="true">拾</span>
+        <span class="brand-name">{{ site.title }}</span>
+      </a>
+      <p>{{ site.description }}</p>
+    </div>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href="{{ '/' | url }}">首页</a>
+      <a href="{{ '/archive/' | url }}">归档</a>
+      <a href="{{ '/tags/' | url }}">标签</a>
+      <a href="{{ '/about/' | url }}">关于</a>
+      <a href="{{ '/feed.xml' | url }}">RSS</a>
+    </nav>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>© {{ build.year }} {{ site.title }} · 由 {{ site.author }} 书写</span>
+    <span>Powered by <a href="https://www.11ty.dev/" target="_blank" rel="noopener">Eleventy</a> · 托管于 <a href="https://pages.github.com/" target="_blank" rel="noopener">GitHub Pages</a></span>
+  </div>
+</footer>

@@ -1,0 +1,41 @@
+---
+layout: layouts/page.njk
+title: 标签
+eyebrow: Tags
+heading: 标签
+lead: 按主题翻阅这个小站的全部内容。
+description: 拾光集全部文章的主题标签。
+permalink: /tags/
+prose: false
+---
+{% set tags = collections.tagList %}
+<div class="tags-page">
+  {% if tags | length %}
+  <nav class="tags-cloud" aria-label="全部标签">
+    {% for tag in tags %}
+    <a class="chip chip-lg" href="#{{ tag.name }}"># {{ tag.name }} <span class="chip-count">{{ tag.count }}</span></a>
+    {% endfor %}
+  </nav>
+  {% for tag in tags %}
+  <section class="tag-section" id="{{ tag.name }}">
+    <header class="tag-section-head">
+      <h2 class="tag-section-name"><span class="hash" aria-hidden="true">#</span>{{ tag.name }}</h2>
+      <span class="tag-section-count">{{ tag.count }} 篇文章</span>
+    </header>
+    <ol class="archive-list">
+      {% for post in tag.posts %}
+      <li>
+        <a class="archive-item" href="{{ post.url | url }}">
+          <time class="archive-date" datetime="{{ post.date | isoDate }}">{{ post.date | isoDate }}</time>
+          <span class="archive-title">{{ post.data.title }}</span>
+          <span class="archive-read">约 {{ post.templateContent | readingTime }} 分钟</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endfor %}
+  {% else %}
+  <p class="empty-note">还没有文章。给文章加上 <code>tags</code> 字段，它们就会出现在这里。</p>
+  {% endif %}
+</div>

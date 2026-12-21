@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 在样式加载前确定主题，避免开屏闪烁 -->
+  <script>
+    (function () {
+      var theme = "light";
+      try {
+        theme = localStorage.getItem("blog-theme") ||
+          (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      } catch (e) {}
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+
+  <title>{% if title %}{{ title }} · {{ site.title }}{% else %}{{ site.title }} · {{ site.tagline }}{% endif %}</title>
+  <meta name="description" content="{{ description | default(site.description) }}">
+  <meta name="author" content="{{ site.author }}">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f2ea">
+
+  <link rel="canonical" href="{{ site.url }}{{ page.url | url }}">
+  <link rel="icon" href="{{ '/assets/images/favicon.svg' | url }}" type="image/svg+xml">
+  <link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="{{ '/feed.xml' | url }}">
+
+  <meta property="og:site_name" content="{{ site.title }}">
+  <meta property="og:type" content="{{ ogtype | default('website') }}">
+  <meta property="og:title" content="{% if title %}{{ title }} · {{ site.title }}{% else %}{{ site.title }} · {{ site.tagline }}{% endif %}">
+  <meta property="og:description" content="{{ description | default(site.description) }}">
+  <meta property="og:url" content="{{ site.url }}{{ page.url | url }}">
+  <meta property="og:locale" content="zh_CN">
+
+  <link rel="stylesheet" href="{{ '/assets/css/style.css' | url }}">
+</head>
+<body class="{{ bodyClass }}">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+
+  {% include "partials/header.njk" %}
+
+  <main id="main">
+    {{ content | safe }}
+  </main>
+
+  {% include "partials/footer.njk" %}
+
+  <script src="{{ '/assets/js/main.js' | url }}" defer></script>
+</body>
+</html>
