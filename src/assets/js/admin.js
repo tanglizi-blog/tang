@@ -113,7 +113,7 @@
     var headers = { Accept: "application/json" };
     var method = options.method || (options.body !== undefined ? "POST" : "GET");
     if (options.body !== undefined) headers["Content-Type"] = "application/json";
-    if (token) headers.Authorization = "Bearer " + token;
+    if (token) headers["X-Admin-Token"] = token;
     var res;
     try {
       res = await fetch(apiUrl(path, options.query), {
@@ -326,7 +326,7 @@
     if (current) {
       fetch(apiUrl("/auth/logout"), {
         method: "POST",
-        headers: { Authorization: "Bearer " + current, "Content-Type": "application/json" },
+        headers: { "X-Admin-Token": current, "Content-Type": "application/json" },
         body: "{}"
       }).catch(function () {});
     }

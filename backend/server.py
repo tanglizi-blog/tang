@@ -515,7 +515,7 @@ class Handler(BaseHTTPRequestHandler):
         if origin:
             self.send_header("Access-Control-Allow-Origin", origin)
             self.send_header("Vary", "Origin")
-            self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Admin-Token")
             self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
             self.send_header("Access-Control-Max-Age", "86400")
         for key, value in (extra or {}).items():
@@ -555,6 +555,10 @@ class Handler(BaseHTTPRequestHandler):
         return data
 
     def bearer_token(self):
+        # 托管网关会转发自定义请求头，但可能不转发 Authorization，优先读 X-Admin-Token
+        direct = (self.headers.get("X-Admin-Token") or "").strip()
+        if direct:
+            return direct
         auth = self.headers.get("Authorization") or ""
         if auth.lower().startswith("bearer "):
             return auth[7:].strip()
