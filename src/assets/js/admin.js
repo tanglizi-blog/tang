@@ -1097,10 +1097,17 @@
   }
 
   /* ---------- 电台管理 ---------- */
+  function musicTracksFrom(data) {
+    // 只展示音频直链曲目，忽略旧版内置合成曲目
+    return ((data && data.tracks) || []).filter(function (t) {
+      return t && t.kind === "url" && t.url;
+    });
+  }
+
   async function refreshMusicCount() {
     try {
       var data = await apiFetch("/music");
-      state.musicTracks = data.tracks || [];
+      state.musicTracks = musicTracksFrom(data);
       el.adminMusicCount.textContent = String(state.musicTracks.length);
     } catch (err) {
       if (handleAuthError(err)) return;
@@ -1177,7 +1184,7 @@
     el.musicList.appendChild(loading);
     try {
       var data = await apiFetch("/music");
-      state.musicTracks = data.tracks || [];
+      state.musicTracks = musicTracksFrom(data);
       el.adminMusicCount.textContent = String(state.musicTracks.length);
       renderAdminMusic(state.musicTracks);
     } catch (err) {
@@ -1195,7 +1202,7 @@
     if (!tracks.length) {
       var empty = document.createElement("p");
       empty.className = "comments-admin-empty";
-      empty.textContent = "还没有曲目。";
+      empty.textContent = "还没有直链曲目。在上方填写名称与音频直链添加第一首吧。";
       el.musicList.appendChild(empty);
       return;
     }
@@ -1224,23 +1231,19 @@
       top.appendChild(input);
 
       var badge = document.createElement("span");
-      badge.className = "music-admin-badge " + (track.kind === "url" ? "is-url" : "is-synth");
-      badge.textContent = track.kind === "url" ? "直链曲目" : "内置合成";
+      badge.className = "music-admin-badge is-url";
+      badge.textContent = "直链曲目";
       top.appendChild(badge);
       main.appendChild(top);
 
       var desc = document.createElement("p");
       desc.className = "music-admin-url";
-      if (track.kind === "url") {
-        var urlLink = document.createElement("a");
-        urlLink.href = track.url;
-        urlLink.target = "_blank";
-        urlLink.rel = "noopener noreferrer";
-        urlLink.textContent = track.url;
-        desc.appendChild(urlLink);
-      } else {
-        desc.textContent = "浏览器实时合成的原创轻音乐（无音频文件）";
-      }
+      var urlLink = document.createElement("a");
+      urlLink.href = track.url;
+      urlLink.target = "_blank";
+      urlLink.rel = "noopener noreferrer";
+      urlLink.textContent = track.url;
+      desc.appendChild(urlLink);
       main.appendChild(desc);
       item.appendChild(main);
 
@@ -1265,22 +1268,20 @@
       });
       save.addEventListener("click", function () { saveMusicTitle(track, input, save); });
 
-      if (track.kind === "url") {
-        var preview = document.createElement("button");
-        preview.type = "button";
-        preview.className = "btn btn-ghost btn-sm music-admin-preview";
-        preview.textContent = "试听";
-        preview.setAttribute("aria-pressed", "false");
-        preview.addEventListener("click", function () { toggleMusicPreview(track, preview); });
-        actions.appendChild(preview);
+      var preview = document.createElement("button");
+      preview.type = "button";
+      preview.className = "btn btn-ghost btn-sm music-admin-preview";
+      preview.textContent = "试听";
+      preview.setAttribute("aria-pressed", "false");
+      preview.addEventListener("click", function () { toggleMusicPreview(track, preview); });
+      actions.appendChild(preview);
 
-        var del = document.createElement("button");
-        del.type = "button";
-        del.className = "btn btn-ghost btn-sm music-admin-delete";
-        del.textContent = "删除";
-        del.addEventListener("click", function () { deleteMusicTrack(track, del); });
-        actions.appendChild(del);
-      }
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "btn btn-ghost btn-sm music-admin-delete";
+      del.textContent = "删除";
+      del.addEventListener("click", function () { deleteMusicTrack(track, del); });
+      actions.appendChild(del);
 
       item.appendChild(actions);
       el.musicList.appendChild(item);
@@ -1325,7 +1326,7 @@
   }
 
   async function deleteMusicTrack(track, btn) {
-    if (!window.confirm("确定删除直链曲目《" + track.title + "》吗？删除后读者播放器中将不再出现。")) return;
+    if (!window.confirm("确定删除曲目《" + track.title + "》吗？删除后读者播放器中将不再出现；全部删空后前台将隐藏播放器。")) return;
     if (btn) btn.disabled = true;
     if (state.musicPreviewId === track.id) stopMusicPreview();
     try {

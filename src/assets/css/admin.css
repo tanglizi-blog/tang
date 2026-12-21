@@ -1514,11 +1514,6 @@
   white-space: nowrap;
 }
 
-.music-admin-badge.is-synth {
-  background: var(--accent-soft);
-  color: var(--accent-strong);
-}
-
 .music-admin-badge.is-url {
   border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent);
   background: transparent;

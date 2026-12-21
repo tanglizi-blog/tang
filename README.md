@@ -25,7 +25,7 @@
 - **管理员后台**：打开 <https://tanglizi-blog.github.io/tang/admin/>，用 GitHub 账号登录后网页里直接新建、编辑、预览文章，保存即提交到仓库并触发自动部署；支持搜索、草稿、Markdown 工具条（含视频直链插入与预览试播）和 `Ctrl/Cmd + S`
 - **文章内视频直链**：正文单独一行写 `::video https://…/clip.mp4 说明`（或后台「▶ 视频」按钮插入），构建时渲染为原生 `<video>` 播放器（支持 MP4 / WebM / MOV 等），带圆角纸感外框与图注，深浅色与移动端自适应，RSS 同步输出
 - **游客留言区**：每篇文章底部都可以免登录留言（昵称 + 最多 600 字），留言由小后端存入 SQLite，管理员可在后台查看和删除；带频率限制与防机器人蜜罐，内容安全转义显示
-- **背景音乐播放器**：右下角「糖栗子电台」，内置三首实时合成的原创轻音乐（《午后糖栗子》《窗边日光》《夜读》），支持播放 / 暂停、切歌、音量调节与跨页面续播，无需任何外部音频文件；管理员可在后台「电台管理」修改歌名，或添加 MP3 / M4A / AAC / OGG 等音频直链作为新曲目
+- **背景音乐播放器**：右下角「糖栗子电台」，播放管理员在后台「电台管理」添加的 MP3 / M4A / AAC / OGG 等音频直链，支持播放 / 暂停、切歌、音量调节与跨页面续播；曲目可改名、试听或删除，歌单为空时前台自动隐藏播放器
 - **阅读时长与输出优化**：自动估算阅读时间，生成 SEO / 分享卡片 meta 信息
 - **冬日限定主题**：飘落的雪花（Canvas 飘雪，尊重「减少动态效果」偏好）、页头雪帽与霜边、页脚积雪、雪花水印，以及手绘糖炒栗子纸袋插画、栗子图标、侧栏「冬日糖炒栗子」便签和文末栗子落款
 - **零前端依赖**：样式与交互均为原生 CSS / JavaScript，加载快
@@ -82,7 +82,7 @@ git push -u origin main
 | 关于页内容 | `src/about.md` |
 | 配色、字体、圆角、版心宽度 | `src/assets/css/style.css` 开头的 `:root` 与 `[data-theme="dark"]` 变量 |
 | 文章内视频（`::video` 语法、播放器结构） | Markdown 渲染规则在 `eleventy.config.js`（`videoDirectivePlugin`），后台预览规则在 `src/assets/js/admin.js`（`videoDirectiveRule`），样式在 `src/assets/css/style.css` 的 `.prose .post-video` |
-| 背景音乐曲目、音色与音量 | `src/assets/js/music.js`（合成曲目数据与合成参数），播放器结构在 `src/_includes/partials/music-player.njk`；歌曲名称与直链曲目在管理后台「电台管理」中维护，存入后端 SQLite |
+| 背景音乐曲目、音量与播放器样式 | `src/assets/js/music.js`（直链播放与播放器逻辑），播放器结构在 `src/_includes/partials/music-player.njk`，样式在 `src/assets/css/style.css` 第 10 节；歌曲名称与音频直链在管理后台「电台管理」中维护，存入后端 SQLite |
 | 冬日主题的配色与栗子/雪花装饰 | `src/assets/css/style.css` 第 12 节（`--winter-*`、`--chestnut-*` 等变量），飘雪脚本在 `src/assets/js/snow.js`，栗子插画在 `src/_includes/partials/chestnut-art.njk` |
 | 页脚署名与链接 | `src/_includes/partials/footer.njk` |
 
@@ -137,7 +137,7 @@ git push
 - **后台入口**：<https://tanglizi-blog.github.io/tang/admin/>，点「使用 GitHub 账号登录」，授权 GitHub 账号 `tanglizi-blog` 即可进入工作台。
 - **写文章**：左侧选「新建文章」，填标题、链接名（英文小写与短横线）、日期、标签、摘要和正文；点 Markdown 工具条末尾的「▶ 视频」可以填视频直链与说明插入正文（`::video` 指令），切到「预览」即可试播。保存后后台会通过 GitHub API 把 Markdown 提交到 `src/posts/`，约 1 分钟后 GitHub Actions 自动重新发布。
 - **留言管理**：后台左侧切到「留言管理」可查看全部游客留言并删除不合适的留言。
-- **电台管理**：后台左侧切到「电台管理」可修改三首内置曲目的歌名，也可以填写名称与 `http(s)` 音频直链添加新曲目、试听或删除直链曲目（内置合成曲目只能改名）。改动即时生效，读者刷新页面后播放器就会读取最新歌单；直链加载失败时会自动跳到下一首，播放器内也会给出提示。
+- **电台管理**：后台左侧切到「电台管理」，填写名称与 `http(s)` 音频直链即可添加曲目，并可改名、试听或删除。改动即时生效，读者刷新页面后播放器就会读取最新歌单；直链加载失败时会自动跳到下一首，播放器内也会给出提示。歌单为空时前台不显示播放器，添加第一首曲目后自动出现。
 - **留言区**：文章页底部自动出现留言板，读取站点配置里 `site.backend` 指向的后端接口；没配后端时不会渲染。
 - **小后端**：代码在 `backend/`，只用 Python 3 标准库，负责 GitHub OAuth 登录、文章读写代理、SQLite 留言存储与电台曲目表（`GET /api/music` 公开读取，`POST/PUT/DELETE /api/admin/music` 管理员维护）。本仓库的线上实例已部署在 `https://tangblog-service.app.workbuddy.host/`（带分享校验参数，配置在 `src/_data/site.json` 的 `backend` 字段）。
 - **自己部署后端**：复制 `backend/config.example.json` 为 `backend/config.json`，填入 GitHub OAuth App 的 `client_id` / `client_secret`（回调地址填 `https://你的用户名.github.io/仓库名/admin/`，权限用 `public_repo read:user`），然后运行：
@@ -170,7 +170,7 @@ git push
     │   ├── css/admin.css          # 管理后台样式
     │   ├── js/main.js             # 主题切换、复制代码、阅读进度
     │   ├── js/snow.js             # 冬日飘雪背景
-    │   ├── js/music.js            # 背景音乐合成、直链播放与播放器
+    │   ├── js/music.js            # 背景音乐直链播放与播放器
     │   ├── js/comments.js         # 文章留言区
     │   ├── js/admin.js            # 管理后台
     │   ├── js/vendor/             # markdown-it（后台预览用）

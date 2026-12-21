@@ -252,7 +252,7 @@ eleventyExcludeFromCollections: true
             <div>
               <p class="editor-kicker">Radio Station</p>
               <h2 class="comments-admin-title">糖栗子电台管理</h2>
-              <p class="comments-admin-sub">可修改所有曲目名称，或添加音频直链作为新曲目。修改立即生效，读者刷新页面后播放器就会更新。</p>
+              <p class="comments-admin-sub">播放器只播放这里添加的音频直链：可改名、试听或删除。改动立即生效，读者刷新页面后播放器就会更新。</p>
             </div>
             <div class="editor-actions">
               <button class="btn btn-ghost btn-sm" id="musicBackBtn" type="button">返回文章</button>
@@ -273,7 +273,7 @@ eleventyExcludeFromCollections: true
               </label>
               <button class="btn btn-primary music-add-btn" id="musicAddBtn" type="submit">添加曲目</button>
             </div>
-            <p class="field-hint">支持 MP3 / M4A / AAC / OGG 等浏览器可直接播放的公开音频地址；部分站点有防盗链时可能无法播放。</p>
+            <p class="field-hint">支持 MP3 / M4A / AAC / OGG 等浏览器可直接播放的公开音频地址；部分站点有防盗链时可能无法播放。曲目全部删空后，前台将不再显示播放器。</p>
             <div class="admin-alert admin-alert-error" id="musicAddError" role="alert" hidden></div>
           </form>
 

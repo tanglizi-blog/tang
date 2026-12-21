@@ -44,12 +44,8 @@ SLUG_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,58}[a-z0-9])?$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 POST_REF_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,78}[a-z0-9])?$")
 
-# 电台内置的三首实时合成曲目（与 src/assets/js/music.js 中的 id 对应）
-DEFAULT_MUSIC_TRACKS = [
-    {"id": "afternoon", "title": "午后糖栗子"},
-    {"id": "sunlight", "title": "窗边日光"},
-    {"id": "reading", "title": "夜读"},
-]
+# 电台曲目仅来自后台添加的音频直链（不再内置合成曲目）
+BUILTIN_MUSIC_IDS = ("afternoon", "sunlight", "reading")
 MAX_MUSIC_TRACKS = 30
 
 
@@ -137,11 +133,11 @@ def init_db():
             CREATE INDEX IF NOT EXISTS idx_music_sort ON music_tracks(sort, created_at);
             """
         )
-        for idx, item in enumerate(DEFAULT_MUSIC_TRACKS):
-            conn.execute(
-                "INSERT OR IGNORE INTO music_tracks(id, kind, title, url, sort, created_at) VALUES(?,?,?,?,?,?)",
-                (item["id"], "synth", item["title"], None, idx, iso_now()),
-            )
+        # 清理早期版本内置的合成曲目，电台只保留后台添加的音频直链
+        conn.execute(
+            "DELETE FROM music_tracks WHERE kind != 'url' OR id IN (?,?,?)",
+            BUILTIN_MUSIC_IDS,
+        )
         conn.commit()
     finally:
         conn.close()
@@ -924,9 +920,7 @@ class Handler(BaseHTTPRequestHandler):
             conn.close()
         tracks = []
         for row in rows:
-            if row["kind"] == "synth":
-                tracks.append({"id": row["id"], "kind": "synth", "title": row["title"]})
-            elif row["kind"] == "url":
+            if row["kind"] == "url":
                 tracks.append({"id": row["id"], "kind": "url", "title": row["title"], "url": row["url"] or ""})
         return tracks
 
@@ -979,8 +973,6 @@ class Handler(BaseHTTPRequestHandler):
             row = conn.execute("SELECT kind FROM music_tracks WHERE id=?", (track_id,)).fetchone()
             if not row:
                 raise ApiError(404, "曲目不存在或已被删除")
-            if row["kind"] == "synth":
-                raise ApiError(400, "内置合成曲目不能删除，只能修改名称")
             conn.execute("DELETE FROM music_tracks WHERE id=?", (track_id,))
             conn.commit()
         finally:
