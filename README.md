@@ -9,8 +9,8 @@
 
 ## 已上线
 
-- 博客地址：<https://t907584322.github.io/tangblog/>
-- 仓库地址：<https://github.com/t907584322/tangblog>
+- 博客地址：<https://tanglizi-blog.github.io/blog/>
+- 仓库地址：<https://github.com/tanglizi-blog/blog>
 - 已启用 GitHub Pages（Source 为 **GitHub Actions**）；之后每次把修改推送到 `main` 分支，Actions 会自动重新构建并发布，通常 1 分钟左右生效。
 
 ## 特性

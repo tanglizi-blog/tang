@@ -21,7 +21,7 @@ description: 关于博主，也关于这个小站。
 ## 联系我
 
 - 邮箱：[hello@example.com](mailto:hello@example.com)
-- GitHub：[github.com/t907584322](https://github.com/t907584322)
+- GitHub：[github.com/tanglizi-blog](https://github.com/tanglizi-blog)
 - RSS：[/feed.xml](/feed.xml)
 
 ## 关于内容
