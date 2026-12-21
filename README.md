@@ -7,6 +7,12 @@
   <img src="docs/preview-dark.png" alt="深色主题首页" width="49%">
 </p>
 
+## 已上线
+
+- 博客地址：<https://t907584322.github.io/>
+- 仓库地址：<https://github.com/t907584322/t907584322.github.io>
+- 已启用 GitHub Pages（Source 为 **GitHub Actions**）；之后每次把修改推送到 `main` 分支，Actions 会自动重新构建并发布，通常 1 分钟左右生效。
+
 ## 特性
 
 - **专注写作**：文章就是 `src/posts/` 里的 Markdown 文件，带日期、摘要、标签即可发布
@@ -31,7 +37,7 @@ npm run build    # 只构建一次，产物输出到 _site/
 
 ## 三步上线到 GitHub Pages
 
-项目已经初始化好 git 并完成首次提交，你只需要把它推到 GitHub。
+> 本项目已完成以下三步并上线；这一节保留作为换仓库或重新部署时的参考。日常写作只需 `git add` → `git commit` → `git push`。
 
 ### 第 1 步：新建仓库
 
