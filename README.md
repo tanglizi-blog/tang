@@ -1,6 +1,6 @@
 # 糖栗子 · 个人博客
 
-一个用 [Eleventy](https://www.11ty.dev/) 构建、托管在 GitHub Pages 的静态个人博客。没有数据库、没有后端，写一篇 Markdown 再 `git push`，GitHub 就会自动帮你发布上线。
+一个用 [Eleventy](https://www.11ty.dev/) 构建、托管在 GitHub Pages 的静态个人博客。写作仍然只是 Markdown 加一次 `git push`；另外自带一个轻量 Python 小后端，提供 GitHub 账号登录的文章管理后台和游客留言板。
 
 <p>
   <img src="docs/preview-light.png" alt="浅色主题首页" width="49%">
@@ -22,6 +22,8 @@
 - **完整博客功能**：首页精选 + 文章列表、文章详情（阅读进度、上一篇 / 下一篇）、归档、标签、关于页、404 页
 - **RSS 订阅**：自动生成 Atom 订阅源 `/feed.xml`
 - **代码高亮**：代码块带语言标签、一键复制，构建时由 Prism 完成高亮
+- **管理员后台**：打开 <https://tanglizi-blog.github.io/tang/admin/>，用 GitHub 账号登录后网页里直接新建、编辑、预览文章，保存即提交到仓库并触发自动部署；支持搜索、草稿、Markdown 工具条和 `Ctrl/Cmd + S`
+- **游客留言区**：每篇文章底部都可以免登录留言（昵称 + 最多 600 字），留言由小后端存入 SQLite，管理员可在后台查看和删除；带频率限制与防机器人蜜罐，内容安全转义显示
 - **背景音乐播放器**：右下角「糖栗子电台」，内置三首实时合成的原创轻音乐（《午后糖栗子》《窗边日光》《夜读》），支持播放 / 暂停、切歌、音量调节与跨页面续播，无需任何外部音频文件
 - **阅读时长与输出优化**：自动估算阅读时间，生成 SEO / 分享卡片 meta 信息
 - **零前端依赖**：样式与交互均为原生 CSS / JavaScript，加载快
@@ -122,11 +124,30 @@ git push
 
 **插入图片**：把图片放进 `src/assets/images/`，正文里写 `![图片说明](/assets/images/图片文件名.png)`。
 
+**不想碰命令行？** 用管理员后台写也行，见下一节。
+
+## 管理后台与游客留言区
+
+- **后台入口**：<https://tanglizi-blog.github.io/tang/admin/>，点「使用 GitHub 账号登录」，授权 GitHub 账号 `tanglizi-blog` 即可进入工作台。
+- **写文章**：左侧选「新建文章」，填标题、链接名（英文小写与短横线）、日期、标签、摘要和正文；右侧可切到预览。保存后后台会通过 GitHub API 把 Markdown 提交到 `src/posts/`，约 1 分钟后 GitHub Actions 自动重新发布。
+- **留言管理**：后台左侧切到「留言管理」可查看全部游客留言并删除不合适的留言。
+- **留言区**：文章页底部自动出现留言板，读取站点配置里 `site.backend` 指向的后端接口；没配后端时不会渲染。
+- **小后端**：代码在 `backend/`，只用 Python 3 标准库，负责 GitHub OAuth 登录、文章读写代理和 SQLite 留言存储。本仓库的线上实例已部署在 `https://tangblog-service.app.workbuddy.host/`（带分享校验参数，配置在 `src/_data/site.json` 的 `backend` 字段）。
+- **自己部署后端**：复制 `backend/config.example.json` 为 `backend/config.json`，填入 GitHub OAuth App 的 `client_id` / `client_secret`（回调地址填 `https://你的用户名.github.io/仓库名/admin/`，权限用 `public_repo read:user`），然后运行：
+
+  ```bash
+  cd backend
+  python3 server.py      # 默认监听 8787 端口，可用 PORT 环境变量修改
+  ```
+
+  `backend/config.json` 与 `backend/data/`（SQLite 数据）已加入 `.gitignore`，不会入库；部署到公网时注意通过环境变量或私密配置传入 `GITHUB_CLIENT_SECRET`。
+
 ## 目录结构
 
 ```text
 .
 ├── .github/workflows/deploy.yml   # GitHub Actions：构建并发布到 Pages
+├── backend/                       # Python 小后端：OAuth 登录、文章读写、留言 SQLite
 ├── docs/                          # README 用预览图
 ├── eleventy.config.js             # Eleventy 配置：过滤器、集合、阅读时长等
 ├── package.json
@@ -135,13 +156,19 @@ git push
     │   ├── site.json              # 站点信息（最常改的文件）
     │   └── build.js               # 构建年份
     ├── _includes/
-    │   ├── layouts/               # base / home / post / page 四个布局
-    │   └── partials/              # 页头、页脚
+    │   ├── layouts/               # base / home / post / page / admin 布局
+    │   └── partials/              # 页头、页脚、音乐播放器、留言区
     ├── assets/
-    │   ├── css/style.css          # 全部样式
+    │   ├── css/style.css          # 全部样式（含留言区）
+    │   ├── css/admin.css          # 管理后台样式
     │   ├── js/main.js             # 主题切换、复制代码、阅读进度
+    │   ├── js/music.js            # 背景音乐合成与播放器
+    │   ├── js/comments.js         # 文章留言区
+    │   ├── js/admin.js            # 管理后台
+    │   ├── js/vendor/             # markdown-it（后台预览用）
     │   └── images/                # 头像、图标、文章图片
     ├── posts/                     # 文章（Markdown）
+    ├── admin.njk                  # 管理后台页面
     ├── index.njk                  # 首页
     ├── archive.njk                # 归档页
     ├── tags.njk                   # 标签页

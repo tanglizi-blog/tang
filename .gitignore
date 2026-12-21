@@ -2,6 +2,12 @@
 node_modules/
 _site/
 
+# 后端私有配置与运行数据（密钥不入库）
+backend/config.json
+backend/data/
+backend/__pycache__/
+.wbapp_*.genie
+
 # 本地缓存 / 日志 / 编辑器
 .cache/
 *.log
@@ -9,3 +15,6 @@ _site/
 Thumbs.db
 .vscode/
 .idea/
+
+# 本地云端服务清单元数据
+.workbuddy/applications.yaml

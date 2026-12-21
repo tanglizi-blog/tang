@@ -1,0 +1,13 @@
+{
+  "github_client_id": "your-github-oauth-app-client-id",
+  "github_client_secret": "your-github-oauth-app-client-secret",
+  "admin_login": "tanglizi-blog",
+  "repo": "tanglizi-blog/tang",
+  "branch": "main",
+  "redirect_uri": "https://tanglizi-blog.github.io/tang/admin/",
+  "allowed_origins": [
+    "https://tanglizi-blog.github.io"
+  ],
+  "posts_dir": "src/posts",
+  "max_comments_per_minute": 4
+}
