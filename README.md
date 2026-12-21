@@ -22,6 +22,7 @@
 - **完整博客功能**：首页精选 + 文章列表、文章详情（阅读进度、上一篇 / 下一篇）、归档、标签、关于页、404 页
 - **RSS 订阅**：自动生成 Atom 订阅源 `/feed.xml`
 - **代码高亮**：代码块带语言标签、一键复制，构建时由 Prism 完成高亮
+- **背景音乐播放器**：右下角「糖栗子电台」，内置三首实时合成的原创轻音乐（《午后糖栗子》《窗边日光》《夜读》），支持播放 / 暂停、切歌、音量调节与跨页面续播，无需任何外部音频文件
 - **阅读时长与输出优化**：自动估算阅读时间，生成 SEO / 分享卡片 meta 信息
 - **零前端依赖**：样式与交互均为原生 CSS / JavaScript，加载快
 
@@ -76,6 +77,7 @@ git push -u origin main
 | 首页大标题文案 | `src/_includes/layouts/home.njk` |
 | 关于页内容 | `src/about.md` |
 | 配色、字体、圆角、版心宽度 | `src/assets/css/style.css` 开头的 `:root` 与 `[data-theme="dark"]` 变量 |
+| 背景音乐曲目、音色与音量 | `src/assets/js/music.js`（曲目数据与合成参数），播放器结构在 `src/_includes/partials/music-player.njk` |
 | 页脚署名与链接 | `src/_includes/partials/footer.njk` |
 
 > **重要**：请把 `src/_data/site.json` 里的 `url` 改成你的博客地址，例如 `https://xiaoming.github.io`（结尾不要带斜杠）。它会影响 RSS 订阅、分享卡片和搜索引擎收录里的完整链接。
