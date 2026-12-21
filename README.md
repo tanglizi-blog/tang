@@ -26,6 +26,7 @@
 - **游客留言区**：每篇文章底部都可以免登录留言（昵称 + 最多 600 字），留言由小后端存入 SQLite，管理员可在后台查看和删除；带频率限制与防机器人蜜罐，内容安全转义显示
 - **背景音乐播放器**：右下角「糖栗子电台」，内置三首实时合成的原创轻音乐（《午后糖栗子》《窗边日光》《夜读》），支持播放 / 暂停、切歌、音量调节与跨页面续播，无需任何外部音频文件
 - **阅读时长与输出优化**：自动估算阅读时间，生成 SEO / 分享卡片 meta 信息
+- **冬日限定主题**：飘落的雪花（Canvas 飘雪，尊重「减少动态效果」偏好）、页头雪帽与霜边、页脚积雪、雪花水印，以及手绘糖炒栗子纸袋插画、栗子图标、侧栏「冬日糖炒栗子」便签和文末栗子落款
 - **零前端依赖**：样式与交互均为原生 CSS / JavaScript，加载快
 
 ## 本地预览
@@ -80,6 +81,7 @@ git push -u origin main
 | 关于页内容 | `src/about.md` |
 | 配色、字体、圆角、版心宽度 | `src/assets/css/style.css` 开头的 `:root` 与 `[data-theme="dark"]` 变量 |
 | 背景音乐曲目、音色与音量 | `src/assets/js/music.js`（曲目数据与合成参数），播放器结构在 `src/_includes/partials/music-player.njk` |
+| 冬日主题的配色与栗子/雪花装饰 | `src/assets/css/style.css` 第 12 节（`--winter-*`、`--chestnut-*` 等变量），飘雪脚本在 `src/assets/js/snow.js`，栗子插画在 `src/_includes/partials/chestnut-art.njk` |
 | 页脚署名与链接 | `src/_includes/partials/footer.njk` |
 
 > **重要**：请把 `src/_data/site.json` 里的 `url` 改成你的博客地址，例如 `https://xiaoming.github.io`（结尾不要带斜杠）。它会影响 RSS 订阅、分享卡片和搜索引擎收录里的完整链接。
@@ -157,11 +159,12 @@ git push
     │   └── build.js               # 构建年份
     ├── _includes/
     │   ├── layouts/               # base / home / post / page / admin 布局
-    │   └── partials/              # 页头、页脚、音乐播放器、留言区
+    │   └── partials/              # 页头、页脚、音乐播放器、留言区、冬日图标与栗子插画
     ├── assets/
-    │   ├── css/style.css          # 全部样式（含留言区）
+    │   ├── css/style.css          # 全部样式（含留言区与冬日主题）
     │   ├── css/admin.css          # 管理后台样式
     │   ├── js/main.js             # 主题切换、复制代码、阅读进度
+    │   ├── js/snow.js             # 冬日飘雪背景
     │   ├── js/music.js            # 背景音乐合成与播放器
     │   ├── js/comments.js         # 文章留言区
     │   ├── js/admin.js            # 管理后台

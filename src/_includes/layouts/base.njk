@@ -35,6 +35,8 @@
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | url }}">
 </head>
 <body class="{{ bodyClass }}">
+  {% include "partials/winter-sprite.njk" %}
+  <canvas class="snowfall" id="snowfall" aria-hidden="true"></canvas>
   <a class="skip-link" href="#main">跳到正文</a>
   <div class="progress" id="progress" aria-hidden="true"></div>
 
@@ -48,6 +50,7 @@
 
   {% include "partials/music-player.njk" %}
 
+  <script src="{{ '/assets/js/snow.js' | url }}" defer></script>
   <script src="{{ '/assets/js/music.js' | url }}" defer></script>
   <script src="{{ '/assets/js/main.js' | url }}" defer></script>
 </body>

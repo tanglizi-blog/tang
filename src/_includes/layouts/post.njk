@@ -19,12 +19,22 @@ ogtype: article
       {% endfor %}
     </ul>
     {% endif %}
+    <p class="post-season-note">
+      <svg class="ico ico-flake" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><use href="#ico-snowflake"/></svg>
+      <span>冬日慢读 · 宜配一颗热栗子</span>
+    </p>
   </header>
 
   <div class="prose post-body">{{ content | safe }}</div>
 
   <footer class="post-foot">
-    <p class="post-end" aria-hidden="true">· 完 ·</p>
+    <p class="post-end" aria-label="全文完">
+      <span class="post-end-rule" aria-hidden="true"></span>
+      <svg class="ico ico-nut post-end-nut" viewBox="0 0 44 48" width="17" height="17" aria-hidden="true"><use href="#ico-chestnut"/></svg>
+      <span class="post-end-text" aria-hidden="true">完</span>
+      <svg class="ico ico-flake post-end-flake" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><use href="#ico-snowflake"/></svg>
+      <span class="post-end-rule" aria-hidden="true"></span>
+    </p>
     {% set nb = collections.posts | neighbors(page.url) %}
     {% if nb.newer or nb.older %}
     <nav class="post-nav" aria-label="相邻文章">

@@ -1,4 +1,10 @@
 <footer class="site-footer">
+  <div class="footer-snow" aria-hidden="true">
+    <svg viewBox="0 0 1440 76" preserveAspectRatio="none">
+      <path class="snow-layer snow-layer-back" d="M0 44C120 16 240 58 386 36 548 12 690 56 860 34 1032 12 1176 54 1320 32 1370 25 1410 32 1440 40V76H0Z"/>
+      <path class="snow-layer snow-layer-front" d="M0 58C150 40 300 66 480 48 660 30 820 68 1004 50 1160 36 1300 52 1440 44V76H0Z"/>
+    </svg>
+  </div>
   <div class="wrap footer-top">
     <div class="footer-brand">
       <a class="brand" href="{{ '/' | url }}">
@@ -6,6 +12,12 @@
         <span class="brand-name">{{ site.title }}</span>
       </a>
       <p>{{ site.description }}</p>
+      <p class="footer-season">
+        <svg class="ico ico-nut" viewBox="0 0 44 48" width="15" height="15" aria-hidden="true"><use href="#ico-chestnut"/></svg>
+        <span>冬日限定 · 糖炒栗子</span>
+        <svg class="ico ico-flake" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><use href="#ico-snowflake"/></svg>
+        <span>天冷记得添衣</span>
+      </p>
     </div>
     <nav class="footer-nav" aria-label="页脚导航">
       <a href="{{ '/' | url }}">首页</a>

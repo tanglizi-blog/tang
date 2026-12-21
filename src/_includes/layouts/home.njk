@@ -6,9 +6,24 @@ bodyClass: is-home
 {% set featured = posts[0] %}
 
 <section class="hero">
+  <div class="hero-decor" aria-hidden="true">
+    <svg class="hero-flake flake-1" viewBox="0 0 24 24" width="26" height="26"><use href="#ico-snowflake"/></svg>
+    <svg class="hero-flake flake-2" viewBox="0 0 24 24" width="17" height="17"><use href="#ico-snowflake"/></svg>
+    <svg class="hero-flake flake-3" viewBox="0 0 24 24" width="34" height="34"><use href="#ico-snowflake"/></svg>
+    <svg class="hero-flake flake-4" viewBox="0 0 24 24" width="14" height="14"><use href="#ico-snowflake"/></svg>
+    <svg class="hero-nut nut-1" viewBox="0 0 44 48" width="22" height="22"><use href="#ico-chestnut"/></svg>
+    <svg class="hero-nut nut-2" viewBox="0 0 44 48" width="15" height="15"><use href="#ico-chestnut"/></svg>
+  </div>
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <p class="eyebrow">Personal Blog · Est. {{ site.since }}</p>
+      <div class="hero-eyebrow-row">
+        <p class="eyebrow">Personal Blog · Est. {{ site.since }}</p>
+        <p class="hero-season">
+          <svg class="ico ico-flake" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><use href="#ico-snowflake"/></svg>
+          <span>冬日限定 · 糖炒栗子出炉</span>
+          <svg class="ico ico-nut" viewBox="0 0 44 48" width="14" height="14" aria-hidden="true"><use href="#ico-chestnut"/></svg>
+        </p>
+      </div>
       <h1 class="hero-title">把读过的书、写过的代码，<br>和想明白的事，<br><em>都留在这里。</em></h1>
       <p class="hero-lead">{{ site.description }}</p>
       <div class="hero-actions">
@@ -27,6 +42,9 @@ bodyClass: is-home
           <p class="hero-name">{{ site.author }}</p>
           <p class="hero-role">{{ site.role }}</p>
         </div>
+      </div>
+      <div class="hero-chestnut">
+        {% include "partials/chestnut-art.njk" %}
       </div>
       <svg class="hero-ring" viewBox="0 0 170 170" aria-hidden="true">
         <defs>
@@ -137,6 +155,19 @@ bodyClass: is-home
       <a class="rail-link" href="{{ '/about/' | url }}">关于我
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
+    </section>
+
+    <section class="rail-card rail-winter" aria-label="冬日限定">
+      <div class="rail-winter-head">
+        <svg class="ico ico-nut" viewBox="0 0 44 48" width="20" height="20" aria-hidden="true"><use href="#ico-chestnut"/></svg>
+        <h2 class="rail-winter-title">冬日糖炒栗子</h2>
+        <span class="winter-tag">季节限定</span>
+      </div>
+      <p class="rail-winter-text">北风一起，街角的大铁锅就开始翻炒了。愿这里的文字也像刚出锅的糖炒栗子：热乎、踏实，带一点甜。</p>
+      <p class="rail-winter-note">
+        <svg class="ico ico-flake" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><use href="#ico-snowflake"/></svg>
+        天冷记得添衣，路过记得吃栗子
+      </p>
     </section>
 
     {% if collections.tagList | length %}
