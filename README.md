@@ -5,18 +5,18 @@
 - 线上地址：<https://tanglizi-blog.github.io/tang/>
 - 管理后台：<https://tanglizi-blog.github.io/tang/admin/>
 
-沿用「冬日限定 · 糖炒栗子」的暖栗色视觉：雪夜栗子摊横幅、手绘栗子纸袋手机壁纸、冬日主题文章封面，以及原来的**糖栗子电台**、**游客留言区**、**冬日飘雪**和**管理员后台**。
+以「暖阳沙龙」为主视觉：暖粉 / 奶油 / 青绿三张动漫沙龙壁纸（桌面横幅与手机竖版裁切，柔和轮播）、同风格文章封面、玫瑰粉主题色与方块 Logo，以及原来的**糖栗子电台**、**游客留言区**、**暖阳光瓣**和**管理员后台**。
 
 ## 功能特性
 
 - **Firefly 布局**：顶部导航（渐变透明 + 搜索）、桌面双侧栏（个人资料 / 公告 / 分类 / 标签；站点统计 / 站点信息 / 日历 / 文章目录）、横幅壁纸、文章卡片列表、归档 / 分类 / 标签 / 关于 / 留言板；移动端自适应底部组件。
 - **内容与阅读**：Markdown / MDX 文章、封面图与 LQIP 占位、阅读时长、文章目录、相关推荐、上下篇导航、代码高亮（Expressive Code，含复制按钮）、KaTeX 数学公式、提示块（`> [!TIP]`）、全文搜索（Pagefind）、RSS / Atom 订阅。
-- **冬日糖炒栗子主题**：`themeColor.hue: 22` 暖栗色、雪夜糖炒栗子摊横幅与手机竖版壁纸、5 张冬日栗子主题封面图；首页文案、公告板、个人资料、导航与侧栏文案均已改为「糖栗子」。
+- **暖阳沙龙主题**：`themeColor.hue: 355` 玫瑰粉 + 奶油底色；桌面端三张动漫沙龙横幅（`sunlit-salon-warm/pink/teal.webp`，7 秒淡入轮播）与对应手机竖版壁纸（`sunlit-salon-*-mobile.webp`），4 张同风格文章封面来自壁纸裁切；玫瑰粉方块 Logo、头像与 favicon；公告板、首页副标题、关于页与留言板文案同步为暖阳小店语气。
 - **糖栗子电台**：右下角悬浮按钮 + 可收起播放面板，播放后台「电台管理」里配置的音频直链；支持播放 / 暂停、上一首 / 下一首、音量、进度、跨页续播与跨页面切换不中断（播放器挂在 Swup 容器之外）。
 - **游客留言区**：文章页底部与留言板均可免登录留言（昵称 + 最多 600 字），由小后端存入 SQLite；带蜜罐与频率限制、内容按纯文本转义显示；留言区随 Swup 切页自动重新挂载。
 - **管理员后台**：GitHub 账号登录后在线新建、编辑、预览文章（保存即提交到仓库并触发自动部署），支持草稿、搜索、Markdown 工具条、`::video` 视频直链插入与预览、Ctrl/Cmd + S 保存；内置留言管理与电台管理。
 - **文章视频直链**：在正文单独一行写 `::video https://example.com/clip.mp4 说明文字` 即可渲染为原生 `<video>` 播放器（`src/plugins/remark-video-directive.mjs`）。
-- **冬日飘雪**：轻量 Canvas 雪花，全站固定背景层，随主题切色、页面隐藏时暂停，尊重 `prefers-reduced-motion`。
+- **暖阳光瓣**：轻量 Canvas 飘落柔粉花瓣与暖光微尘（`tang-snow.js`，保留 `#snowfall` 与 `tangConfig.snow.enable` 开关），全站固定背景层，随深浅主题切换粉 / 奶油色，页面隐藏时暂停，尊重 `prefers-reduced-motion`。
 - **子路径部署**：默认 `base: /tang/`（可用环境变量 `BASE_PATH` 覆盖），站内链接、Markdown 正文链接、订阅源与静态资源均已适配。
 
 ## 技术栈
@@ -56,7 +56,7 @@ pnpm preview    # 本地预览构建产物
 │   │   ├── sidebarConfig.ts         # 双侧栏组件排布
 │   │   ├── musicConfig.ts           # Firefly 自带 APlayer 已关闭（改用糖栗子电台）
 │   │   ├── fontConfig.ts            # 构建期字体子集化默认关闭（改走系统字体）
-│   │   └── tangConfig.ts            # 旧站保留功能配置：后端 API / sharecode、飘雪开关
+│   │   └── tangConfig.ts            # 旧站保留功能配置：后端 API / sharecode、光瓣开关
 │   ├── content/
 │   │   ├── posts/                   # 文章（*.md）+ images/ 封面图
 │   │   └── spec/                    # about.md（关于页）、guestbook.md（留言板说明）
@@ -64,13 +64,13 @@ pnpm preview    # 本地预览构建产物
 │   │   ├── comment/TangComments.astro        # 游客留言区组件
 │   │   └── features/
 │   │       ├── TangMusicPlayer.astro         # 糖栗子电台
-│   │       └── TangSnowfall.astro            # 冬日飘雪
+│   │       └── TangSnowfall.astro            # 暖阳光瓣（花瓣 + 微尘）
 │   ├── assets/js/tang-comments.js / tang-music.js / tang-snow.js
-│   ├── styles/tang-widgets.css      # 留言区 / 电台 / 飘雪 / 视频样式（映射 Firefly 主题变量）
+│   ├── styles/tang-widgets.css      # 留言区 / 电台 / 光瓣 / 视频样式（映射 Firefly 主题变量）
 │   ├── plugins/
 │   │   ├── remark-video-directive.mjs   # ::video 视频直链指令
 │   │   └── rehype-base-links.mjs        # 为 Markdown 正文根路径链接补 /tang/ 前缀
-│   └── layouts/Layout.astro         # 全站布局（挂载电台、飘雪与全局脚本）
+│   └── layouts/Layout.astro         # 全站布局（挂载电台、光瓣与全局脚本）
 ├── backend/                         # Python 小后端（OAuth 登录、文章读写、留言、电台）
 └── .github/workflows/deploy.yml     # 推送到 main 自动构建并发布 GitHub Pages
 ```
@@ -130,4 +130,4 @@ draft: false
 
 ## 致谢
 
-- 主题基于 [CuteLeaf/Firefly](https://github.com/CuteLeaf/Firefly)（MIT License，见 `LICENSE`），在其之上做了「糖栗子」品牌、冬日视觉、子路径适配与旧站功能（电台 / 留言 / 后台 / 飘雪 / 视频指令）移植。
+- 主题基于 [CuteLeaf/Firefly](https://github.com/CuteLeaf/Firefly)（MIT License，见 `LICENSE`），在其之上做了「糖栗子」品牌、暖阳沙龙视觉、子路径适配与旧站功能（电台 / 留言 / 后台 / 光瓣 / 视频指令）移植。

@@ -1,11 +1,15 @@
 {
-  "src:assets/images/avatar.png": "f1b693e08f6fc7684c",
   "src:content/posts/images/cover-street.webp": "62666f56555a685f5c",
   "src:content/posts/images/cover-reading.webp": "908073807876977557",
   "src:content/posts/images/cover-code.webp": "b39c7d7c7e87a2856d",
   "src:content/posts/images/cover-chestnut.webp": "847e8186868c84756e",
-  "src:assets/images/DesktopWallpaper/winter-chestnut.webp": "5664895a678d615357",
-  "src:assets/images/logo/tang-light.png": "f0b593e08f6fc7684c",
-  "src:assets/images/logo/tang-dark.png": "f0b593e08f6fc7684c",
-  "src:assets/images/MobileWallpaper/winter-chestnut-mobile.webp": "9693929a9593765540"
+  "src:assets/images/MobileWallpaper/sunlit-salon-warm-mobile.webp": "c4a897a3847ec08282",
+  "src:assets/images/MobileWallpaper/sunlit-salon-teal-mobile.webp": "97927f908c7e746467",
+  "src:assets/images/MobileWallpaper/sunlit-salon-pink-mobile.webp": "d9beaab9847bab8881",
+  "src:assets/images/DesktopWallpaper/sunlit-salon-warm.webp": "b09c849a7a76a5786b",
+  "src:assets/images/DesktopWallpaper/sunlit-salon-teal.webp": "777c7487897f9b8578",
+  "src:assets/images/DesktopWallpaper/sunlit-salon-pink.webp": "caa69cbe998ea98681",
+  "src:assets/images/avatar.png": "f0a8bde289a5e28099",
+  "src:assets/images/logo/tang-light.png": "f0a8bde289a5e28099",
+  "src:assets/images/logo/tang-dark.png": "f0a8bde289a5e28099"
 }

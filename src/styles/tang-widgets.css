@@ -1,6 +1,6 @@
 /* ==========================================================================
-   糖栗子 · 旧站功能样式移植（留言区 / 糖栗子电台 / 飘雪）
-   - 原样式来自 Eleventy 站的 style.css 第 10、11 节与冬日主题变量
+   糖栗子 · 旧站功能样式移植（留言区 / 糖栗子电台 / 暖阳光瓣）
+   - 原样式来自 Eleventy 站的 style.css 第 10、11 节，配色对齐壁纸的暖粉与奶油色
    - 变量映射到 Firefly 主题令牌（--page-bg / --card-bg / --deep-text / --line-color ...）
    - 暗色选择器由 :root[data-theme="dark"] 改为 Firefly 的 :root.dark
    ========================================================================== */
@@ -12,49 +12,49 @@
   --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, "Times New Roman", serif;
   --font-mono: ui-monospace, "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
 
-  /* 糖炒栗子配色（与 Firefly themeColor.hue: 22 的暖栗色相呼应） */
-  --ink: #221d18;
-  --ink-soft: #5f564b;
-  --ink-faint: #74695c;
-  --line: #e4dccf;
-  --line-strong: #d2c6b3;
-  --accent: #c4472a;
-  --accent-strong: #a63a20;
-  --accent-soft: #f3e2d8;
-  --accent-ghost: rgba(196, 71, 42, 0.075);
-  --on-accent: #fffaf5;
-  --chestnut-shell: #8a4522;
-  --winter-ice-strong: #446f88;
+  /* 暖粉奶油配色（与壁纸的玫瑰粉 / 奶油 / 青绿点缀呼应，对应 themeColor.hue: 355） */
+  --ink: #261d21;
+  --ink-soft: #63525a;
+  --ink-faint: #79666e;
+  --line: #eadfe3;
+  --line-strong: #dbc9d0;
+  --accent: #c74f7c;
+  --accent-strong: #ab3a64;
+  --accent-soft: #fbe3ec;
+  --accent-ghost: rgba(199, 79, 124, 0.08);
+  --on-accent: #fffafc;
+  --chestnut-shell: #9b4a68;
+  --winter-ice-strong: #4e8b93;
 
-  --shadow-sm: 0 1px 2px rgba(34, 29, 24, 0.05), 0 8px 22px -12px rgba(34, 29, 24, 0.16);
-  --shadow-md: 0 2px 4px rgba(34, 29, 24, 0.05), 0 22px 44px -18px rgba(34, 29, 24, 0.26);
+  --shadow-sm: 0 1px 2px rgba(38, 29, 33, 0.05), 0 8px 22px -12px rgba(38, 29, 33, 0.16);
+  --shadow-md: 0 2px 4px rgba(38, 29, 33, 0.05), 0 22px 44px -18px rgba(38, 29, 33, 0.26);
 }
 
-/* 电台面板沿用 Firefly 卡片底色；留言区在白色卡片内用暖纸色区分层级 */
+/* 电台面板沿用 Firefly 卡片底色；留言区在白色卡片内用浅粉奶油色区分层级 */
 #musicPlayer {
   --bg: var(--page-bg);
   --bg-elev: var(--card-bg);
 }
 
 #comments {
-  --bg: #f6f1e8;
-  --bg-elev: #fbf8f2;
+  --bg: #fdf4f6;
+  --bg-elev: #fffafb;
 }
 
 :root.dark #musicPlayer,
 :root.dark #comments {
-  --ink: #efe8dd;
-  --ink-soft: #b4a998;
-  --ink-faint: #978b7c;
+  --ink: #f1e7eb;
+  --ink-soft: #bfaeb5;
+  --ink-faint: #a18e96;
   --line: rgba(255, 255, 255, 0.12);
   --line-strong: rgba(255, 255, 255, 0.2);
-  --accent: #ef7f56;
-  --accent-strong: #ff9a74;
-  --accent-soft: #3a261d;
-  --accent-ghost: rgba(239, 127, 86, 0.1);
-  --on-accent: #1d130e;
-  --chestnut-shell: #c07445;
-  --winter-ice-strong: #8cb0c5;
+  --accent: #f58ab2;
+  --accent-strong: #ffa8c8;
+  --accent-soft: #3d2430;
+  --accent-ghost: rgba(245, 138, 178, 0.12);
+  --on-accent: #26131b;
+  --chestnut-shell: #d98aa8;
+  --winter-ice-strong: #8dc2c8;
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 26px -14px rgba(0, 0, 0, 0.55);
   --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.45), 0 26px 48px -22px rgba(0, 0, 0, 0.7);
@@ -62,18 +62,18 @@
 
 :root.dark #comments {
   --bg: rgba(0, 0, 0, 0.2);
-  --bg-elev: rgba(255, 247, 238, 0.05);
+  --bg-elev: rgba(255, 247, 250, 0.05);
 }
 
-/* ---------- 冬日飘雪画布 ---------- */
+/* ---------- 暖阳光瓣画布（柔粉花瓣 + 暖光微尘） ---------- */
 :root {
-  --snow-flake: rgba(96, 132, 154, 0.55);
-  --snow-soft: rgba(116, 149, 169, 0.42);
+  --snow-flake: rgba(236, 130, 162, 0.58);
+  --snow-soft: rgba(255, 214, 222, 0.55);
 }
 
 :root.dark {
-  --snow-flake: rgba(233, 243, 251, 0.58);
-  --snow-soft: rgba(222, 236, 247, 0.4);
+  --snow-flake: rgba(255, 176, 201, 0.55);
+  --snow-soft: rgba(255, 226, 204, 0.42);
 }
 
 #snowfall.snowfall {
@@ -114,7 +114,7 @@
 #comments .btn-primary {
   background: var(--accent);
   color: var(--on-accent);
-  box-shadow: 0 10px 22px -12px rgba(196, 71, 42, 0.7);
+  box-shadow: 0 10px 22px -12px rgba(199, 79, 124, 0.7);
 }
 
 #comments .btn-primary:hover {
@@ -430,7 +430,7 @@
   width: 0;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--accent), #e7a55b);
+  background: linear-gradient(90deg, var(--accent), #f2a98b);
   transition: width 0.18s linear;
 }
 
@@ -486,7 +486,7 @@
   border-radius: 50%;
   background: var(--accent);
   color: var(--on-accent);
-  box-shadow: 0 8px 18px -8px rgba(196, 71, 42, 0.72);
+  box-shadow: 0 8px 18px -8px rgba(199, 79, 124, 0.72);
   cursor: pointer;
   transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
 }
@@ -494,7 +494,7 @@
 .music-play:hover {
   background: var(--accent-strong);
   transform: translateY(-1px);
-  box-shadow: 0 10px 22px -8px rgba(196, 71, 42, 0.78);
+  box-shadow: 0 10px 22px -8px rgba(199, 79, 124, 0.78);
 }
 
 .music-play:active {
@@ -1139,4 +1139,33 @@
 .prose .post-video figcaption::before {
   content: "▸ ";
   color: var(--primary);
+}
+
+/* ---------- 横幅文字可读性（暖色亮壁纸上的柔和暗影） ---------- */
+html[data-wallpaper-mode="banner"] .banner-title,
+html[data-wallpaper-mode="fullscreen"] .banner-title,
+.banner-title {
+  text-shadow: 0 2px 4px rgba(46, 24, 34, 0.62), 0 6px 26px rgba(46, 24, 34, 0.5);
+}
+
+html[data-wallpaper-mode="banner"] .banner-subtitle,
+html[data-wallpaper-mode="fullscreen"] .banner-subtitle,
+.banner-subtitle {
+  text-shadow: 0 1px 3px rgba(46, 24, 34, 0.78), 0 4px 18px rgba(46, 24, 34, 0.55);
+}
+
+html[data-wallpaper-mode="banner"] .banner-post-title,
+.banner-post-title {
+  text-shadow: 0 2px 4px rgba(46, 24, 34, 0.66), 0 5px 26px rgba(46, 24, 34, 0.55);
+}
+
+@media (max-width: 1023px) {
+  html[data-wallpaper-mode="banner"] .banner-title,
+  html[data-wallpaper-mode="fullscreen"] .banner-title {
+    text-shadow: 0 2px 5px rgba(46, 24, 34, 0.68), 0 5px 20px rgba(46, 24, 34, 0.5);
+  }
+  html[data-wallpaper-mode="banner"] .banner-subtitle,
+  html[data-wallpaper-mode="fullscreen"] .banner-subtitle {
+    text-shadow: 0 1px 3px rgba(46, 24, 34, 0.82), 0 3px 14px rgba(46, 24, 34, 0.58);
+  }
 }

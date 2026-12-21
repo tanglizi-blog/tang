@@ -1,4 +1,4 @@
-/* 糖栗子 · 冬日飘雪（Firefly 移植版） */
+/* 糖栗子 · 暖阳光瓣（柔粉花瓣 + 暖光微尘，轻量 Canvas，尊重减少动态效果偏好） */
 (function () {
   "use strict";
 
@@ -17,7 +17,7 @@
   var ctx = canvas.getContext("2d");
   if (!ctx) return;
 
-  var flakes = [];
+  var particles = [];
   var width = 0;
   var height = 0;
   var dpr = 1;
@@ -26,7 +26,7 @@
   var elapsed = 0;
   var rafId = 0;
   var resizeTimer = 0;
-  var colors = { flake: "rgba(120, 150, 170, 0.5)", soft: "rgba(120, 150, 170, 0.32)" };
+  var colors = { petal: "rgba(236, 130, 162, 0.55)", mote: "rgba(255, 214, 222, 0.5)" };
 
   function clamp(value, min, max) {
     return Math.max(min, Math.min(max, value));
@@ -37,35 +37,36 @@
       var styles = window.getComputedStyle(document.documentElement);
       var flake = styles.getPropertyValue("--snow-flake").trim();
       var soft = styles.getPropertyValue("--snow-soft").trim();
-      if (flake) colors.flake = flake;
-      if (soft) colors.soft = soft;
+      if (flake) colors.petal = flake;
+      if (soft) colors.mote = soft;
     } catch (e) {}
   }
 
-  function makeFlake(initial) {
-    var crystal = Math.random() < 0.16;
-    var r = crystal ? 2.7 + Math.random() * 2.1 : 0.7 + Math.random() * 1.5;
+  function makeParticle(initial) {
+    var isPetal = Math.random() < 0.55;
+    var rx = isPetal ? 2.4 + Math.random() * 3.2 : 0.7 + Math.random() * 1.5;
     var startX = Math.random() * width;
     return {
       x: startX,
-      y: initial ? Math.random() * height : -12 - Math.random() * 40,
-      r: r,
-      crystal: crystal,
-      speed: (crystal ? 14 + Math.random() * 14 : 20 + Math.random() * 26),
-      drift: 8 + Math.random() * 20,
-      sway: 0.35 + Math.random() * 0.65,
-      phase: Math.random() * Math.PI * 2,
       xBase: startX,
+      y: initial ? Math.random() * height : -12 - Math.random() * 36,
+      petal: isPetal,
+      r: rx,
+      squash: 0.45 + Math.random() * 0.25,
+      speed: isPetal ? 9 + Math.random() * 15 : 6 + Math.random() * 12,
+      drift: isPetal ? 12 + Math.random() * 20 : 6 + Math.random() * 12,
+      sway: 0.3 + Math.random() * 0.55,
+      phase: Math.random() * Math.PI * 2,
       spin: (Math.random() - 0.5) * 0.9,
       angle: Math.random() * Math.PI,
-      alpha: crystal ? 0.34 + Math.random() * 0.3 : 0.26 + Math.random() * 0.4
+      alpha: isPetal ? 0.34 + Math.random() * 0.42 : 0.18 + Math.random() * 0.36
     };
   }
 
-  function buildFlakes() {
-    var target = clamp(Math.round((width * height) / 26000), 24, 74);
-    flakes = [];
-    for (var i = 0; i < target; i++) flakes.push(makeFlake(true));
+  function buildParticles() {
+    var target = clamp(Math.round((width * height) / 30000), 16, 54);
+    particles = [];
+    for (var i = 0; i < target; i++) particles.push(makeParticle(true));
   }
 
   function resize() {
@@ -77,26 +78,27 @@
     canvas.style.width = width + "px";
     canvas.style.height = height + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    buildFlakes();
+    buildParticles();
   }
 
-  function drawCrystal(x, y, r, angle, color, alpha) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle);
-    ctx.globalAlpha = alpha;
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (var i = 0; i < 3; i++) {
-      var a = (Math.PI / 3) * i;
-      var dx = Math.cos(a) * r;
-      var dy = Math.sin(a) * r;
-      ctx.moveTo(-dx, -dy);
-      ctx.lineTo(dx, dy);
+  function drawParticle(p) {
+    if (p.petal) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle);
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = colors.petal;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p.r, p.r * p.squash, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else {
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = colors.mote;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
     }
-    ctx.stroke();
-    ctx.restore();
   }
 
   function tick(now) {
@@ -108,30 +110,22 @@
 
     ctx.clearRect(0, 0, width, height);
 
-    var wind = Math.sin(elapsed * 0.12) * 9;
-    for (var i = 0; i < flakes.length; i++) {
-      var f = flakes[i];
-      f.y += f.speed * dt;
-      var sway = Math.sin(elapsed * f.sway + f.phase) * f.drift;
-      f.x = f.xBase + sway + wind;
-      f.angle += f.spin * dt;
+    var wind = Math.sin(elapsed * 0.1) * 8;
+    for (var i = 0; i < particles.length; i++) {
+      var p = particles[i];
+      p.y += p.speed * dt;
+      var sway = Math.sin(elapsed * p.sway + p.phase) * p.drift;
+      p.x = p.xBase + sway + wind;
+      p.angle += p.spin * dt;
 
-      if (f.y > height + 14) {
-        f.y = -12 - Math.random() * 24;
-        f.xBase = Math.random() * width;
+      if (p.y > height + 14) {
+        p.y = -12 - Math.random() * 24;
+        p.xBase = Math.random() * width;
       }
-      if (f.xBase < -24) f.xBase += width + 48;
-      if (f.xBase > width + 24) f.xBase -= width + 48;
+      if (p.xBase < -24) p.xBase += width + 48;
+      if (p.xBase > width + 24) p.xBase -= width + 48;
 
-      if (f.crystal) {
-        drawCrystal(f.x, f.y, f.r, f.angle, colors.flake, f.alpha);
-      } else {
-        ctx.globalAlpha = f.alpha;
-        ctx.fillStyle = colors.soft;
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      drawParticle(p);
     }
     ctx.globalAlpha = 1;
     rafId = window.requestAnimationFrame(tick);
@@ -175,16 +169,9 @@
   function drawStaticFrame() {
     elapsed = 0;
     ctx.clearRect(0, 0, width, height);
-    for (var i = 0; i < flakes.length; i++) {
-      var f = flakes[i];
-      if (f.crystal) drawCrystal(f.xBase, f.y, f.r, f.angle, colors.flake, f.alpha);
-      else {
-        ctx.globalAlpha = f.alpha;
-        ctx.fillStyle = colors.soft;
-        ctx.beginPath();
-        ctx.arc(f.xBase, f.y, f.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
+    for (var i = 0; i < particles.length; i++) {
+      var p = particles[i];
+      drawParticle({ x: p.xBase, y: p.y, petal: p.petal, r: p.r, squash: p.squash, angle: p.angle, alpha: p.alpha });
     }
     ctx.globalAlpha = 1;
   }

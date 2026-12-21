@@ -2,11 +2,11 @@ import type { AnnouncementConfig } from "../types/announcementConfig";
 
 export const announcementConfig: AnnouncementConfig = {
 	// 公告标题
-	title: "冬日限定 · 糖炒栗子出炉",
+	title: "今日晴 · 糖栗子小站营业中",
 
 	// 公告内容
 	content:
-		"北风一起，街角的大铁锅就开始翻炒了。愿这里的文字也像刚出锅的糖炒栗子：热乎、踏实，带一点甜。天冷记得添衣，路过记得吃颗热栗子。",
+		"阳光落在窗边，绿植和瓶瓶罐罐都亮晶晶的。这里收着代码、读书笔记和一些不着急的日常——愿每次来，都像坐在洒满阳光的位子上，被温柔打理好心情。",
 
 	// 是否允许用户关闭公告
 	closable: true,
@@ -15,7 +15,7 @@ export const announcementConfig: AnnouncementConfig = {
 		// 启用链接
 		enable: true,
 		// 链接文本
-		text: "认识一下",
+		text: "进去坐坐",
 		// 链接 URL
 		url: "/about/",
 		// 内部链接

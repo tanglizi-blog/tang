@@ -38,10 +38,18 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
 	src: {
 		// 桌面背景图片（支持单张或多张随机）
 		// desktop: "assets/images/DesktopWallpaper/d1.avif",
-		desktop: "assets/images/DesktopWallpaper/winter-chestnut.webp",
+		desktop: [
+			"assets/images/DesktopWallpaper/sunlit-salon-warm.webp",
+			"assets/images/DesktopWallpaper/sunlit-salon-pink.webp",
+			"assets/images/DesktopWallpaper/sunlit-salon-teal.webp",
+		],
 		// 移动背景图片（支持单张或多张随机）
 		// mobile: "assets/images/MobileWallpaper/m1.avif",
-		mobile: "assets/images/MobileWallpaper/winter-chestnut-mobile.webp",
+		mobile: [
+			"assets/images/MobileWallpaper/sunlit-salon-warm-mobile.webp",
+			"assets/images/MobileWallpaper/sunlit-salon-pink-mobile.webp",
+			"assets/images/MobileWallpaper/sunlit-salon-teal-mobile.webp",
+		],
 		// 背景视频播放地址
 		// 支持单个视频路径（字符串）或多个视频循环（数组，参考上面壁纸配置）
 		// 支持远程视频URL，本地视频请放在 public/assets/videos/ 目录下
@@ -51,7 +59,7 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
 	// 横幅壁纸和全屏壁纸共享配置
 	common: {
 		// 壁纸遮罩暗度，让横幅文字显示更清晰，0-1之间，值越大越暗
-		dimOpacity: 0.22,
+		dimOpacity: 0.3,
 		// 多视频播放模式："order" 顺序循环，"random" 随机切换（仅当 playerUrl 为数组时生效）
 		playerMode: "random",
 		// 主页横幅文字
@@ -64,9 +72,9 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
 			titleSize: "4.5rem",
 			// 主页横幅副标题
 			subtitle: [
-				"记录思考，也记录生活。",
-				"慢慢写，慢慢想。",
-				"冬日限定 · 糖炒栗子出炉",
+				"把日子过成喜欢的样子。",
+				"阳光刚好，慢慢写字。",
+				"欢迎光临糖栗子的小店。",
 			],
 			// 主页横幅副标题字体大小
 			subtitleSize: "1.5rem",
@@ -108,11 +116,11 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
 		// 壁纸轮播配置，横幅壁纸和全屏壁纸共享，仅在配置多张图片时生效
 		carousel: {
 			// 是否启用壁纸轮播；关闭时保持每次刷新随机显示一张
-			enable: false,
+			enable: true,
 			// 轮播切换间隔（毫秒）
-			interval: 5000,
+			interval: 7000,
 			// 过渡效果: 'fade' 渐变 | 'zoom' 缩放 | 'slide' 滑动 | 'kenburns' 旋转木马
-			transitionEffect: "zoom",
+			transitionEffect: "fade",
 		},
 		// 水波纹动画效果配置，开启会影响页面性能，增加内存占用，请根据自己的喜好开启
 		waves: {

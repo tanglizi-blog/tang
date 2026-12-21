@@ -52,7 +52,7 @@ export const siteConfig: SiteConfig = {
 
 	// 站点描述
 	description:
-		"这里是糖栗子的小站：写代码、读书、思考，也记下日常里值得留存的片段。慢慢写，慢慢想。",
+		"这里是糖栗子的小站：写代码、读书、思考，也收着阳光、花草和日常里值得留存的片段。慢慢写，慢慢想。",
 
 	// 站点关键词
 	keywords: [
@@ -61,14 +61,15 @@ export const siteConfig: SiteConfig = {
 		"随笔",
 		"读书",
 		"技术",
-		"冬日",
-		"糖炒栗子",
+		"日常",
+		"治愈",
+		"插画",
 	],
 
 	// 主题色
 	themeColor: {
 		// 主题色的默认色相，范围从 0 到 360。例如：红色：0，青色：200，蓝绿色：250，粉色：345
-		hue: 22,
+		hue: 355,
 		// 默认模式："light" 亮色，"dark" 暗色，"system" 跟随系统
 		defaultMode: "system",
 	},

@@ -91,18 +91,14 @@ export function initImageLoadFadeIn(): void {
 		const img = container.querySelector<HTMLImageElement>("img, picture img");
 		if (!img) return;
 
-		if (img.complete && img.naturalWidth > 0) {
+		const reveal = () => {
 			img.style.opacity = "1";
 			placeholder.classList.add("loaded");
+		};
+		if (img.complete && img.naturalWidth > 0) {
+			reveal();
 		} else {
-			img.addEventListener(
-				"load",
-				() => {
-					img.style.opacity = "1";
-					placeholder.classList.add("loaded");
-				},
-				{ once: true },
-			);
+			img.addEventListener("load", reveal, { once: true });
 			img.addEventListener(
 				"error",
 				() => {
@@ -112,6 +108,8 @@ export function initImageLoadFadeIn(): void {
 				},
 				{ once: true },
 			);
+			// 监听器挂上之前图片可能已经解码完成（命中缓存时很常见），补一次检查避免一直停在占位渐变
+			if (img.complete && img.naturalWidth > 0) reveal();
 		}
 	});
 }
