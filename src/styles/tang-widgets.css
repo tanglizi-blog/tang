@@ -5,6 +5,26 @@
    - 暗色选择器由 :root[data-theme="dark"] 改为 Firefly 的 :root.dark
    ========================================================================== */
 
+/* ---------- 品牌字体（SIL OFL 1.1，按用字裁剪的 woff2 子集） ---------- */
+/* 字标「糖栗子」：Noto Serif SC 900（思源宋体 Heavy），与 Logo 图标的「糖」同款字形；仅覆盖这三个字 */
+@font-face {
+  font-family: "Tang Wordmark";
+  src: url("../assets/fonts/tang-wordmark.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  unicode-range: U+7CD6, U+6817, U+5B50;
+}
+
+/* 首页横幅副标题：霞鹜文楷 LXGW WenKai TC 400，含三条副标题用字、常用标点与 ASCII */
+@font-face {
+  font-family: "Tang Banner Kai";
+  src: url("../assets/fonts/tang-banner-kai.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 /* ---------- 变量映射 ---------- */
 #musicPlayer,
 #comments {
@@ -1141,75 +1161,76 @@
   color: var(--primary);
 }
 
-/* ---------- 横幅文字可读性（暖色亮壁纸上的柔和暗影） ---------- */
-html[data-wallpaper-mode="banner"] .banner-title,
-html[data-wallpaper-mode="fullscreen"] .banner-title,
-.banner-title {
-  text-shadow: 0 2px 4px rgba(46, 24, 34, 0.62), 0 6px 26px rgba(46, 24, 34, 0.5);
+/* ---------- 首页横幅：宋体字标 + 文楷副标题（与 Logo、暖粉壁纸协调） ---------- */
+/* 主标题：奶油白→暖粉渐变 + 玫瑰梅子色立体投影，呼应 Logo 的奶油字与粉底 */
+html[data-wallpaper-mode="banner"] .banner-home-text-overlay .banner-title,
+html[data-wallpaper-mode="fullscreen"] .banner-home-text-overlay .banner-title,
+.banner-home-text-overlay .banner-title {
+  font-family: "Tang Wordmark", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.08em;
+  padding-left: 0.08em;
+  line-height: 1.08;
+  color: #fff8ee !important;
+  background: linear-gradient(180deg, #fffdf7 0%, #fff3e6 52%, #ffd7de 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none !important;
+  filter: drop-shadow(0 2px 0 rgba(136, 56, 86, 0.8)) drop-shadow(0 5px 14px rgba(52, 20, 36, 0.58)) drop-shadow(0 12px 30px rgba(52, 20, 36, 0.36));
 }
 
-html[data-wallpaper-mode="banner"] .banner-subtitle,
-html[data-wallpaper-mode="fullscreen"] .banner-subtitle,
-.banner-subtitle {
-  text-shadow: 0 1px 3px rgba(46, 24, 34, 0.78), 0 4px 18px rgba(46, 24, 34, 0.55);
+/* 副标题：暖奶油色手写楷体，柔和投影压住壁纸细节，不抢主标题 */
+html[data-wallpaper-mode="banner"] .banner-home-text-overlay .banner-subtitle,
+html[data-wallpaper-mode="fullscreen"] .banner-home-text-overlay .banner-subtitle,
+.banner-home-text-overlay .banner-subtitle {
+  font-family: "Tang Banner Kai", "LXGW WenKai", "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.12em;
+  padding-left: 0.12em;
+  color: #fff3ee !important;
+  text-shadow: 0 1px 2px rgba(58, 26, 40, 0.9), 0 3px 14px rgba(58, 26, 40, 0.62), 0 0 24px rgba(255, 214, 220, 0.18) !important;
 }
 
+/* 内页横幅标题（文章页 / 归档 / 关于 / 留言等）：与首页字标、导航栏统一为宋体 */
+html[data-wallpaper-mode="banner"] .banner-post-title,
+.banner-post-title,
+.banner-page-title {
+  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.04em;
+}
+
+/* 文章页横幅标题：仍用暖梅子色柔和暗影保证亮壁纸上的可读性 */
 html[data-wallpaper-mode="banner"] .banner-post-title,
 .banner-post-title {
   text-shadow: 0 2px 4px rgba(46, 24, 34, 0.66), 0 5px 26px rgba(46, 24, 34, 0.55);
 }
 
-@media (max-width: 1023px) {
-  html[data-wallpaper-mode="banner"] .banner-title,
-  html[data-wallpaper-mode="fullscreen"] .banner-title {
-    text-shadow: 0 2px 5px rgba(46, 24, 34, 0.68), 0 5px 20px rgba(46, 24, 34, 0.5);
-  }
-  html[data-wallpaper-mode="banner"] .banner-subtitle,
-  html[data-wallpaper-mode="fullscreen"] .banner-subtitle {
-    text-shadow: 0 1px 3px rgba(46, 24, 34, 0.82), 0 3px 14px rgba(46, 24, 34, 0.58);
-  }
+/* 打字机光标：用壁纸里的柔粉，替代突兀的纯白竖线 */
+#banner-subtitle .typewriter::after {
+  color: #ffcfd9;
+  opacity: 0.85;
+  margin-left: 0.08em;
+}
+
+/* 首页横幅下方的链接按钮：暖奶油玻璃 + 同一套梅子色投影 */
+.banner-home-text-overlay .banner-link {
+  color: #fff6f0;
+  background: rgba(255, 246, 240, 0.16);
+  border-color: rgba(255, 232, 235, 0.34);
+  box-shadow: 0 6px 18px rgba(52, 20, 36, 0.22);
+}
+
+.banner-home-text-overlay .banner-link:hover {
+  background: rgba(255, 236, 238, 0.3);
+  border-color: rgba(255, 246, 240, 0.56);
 }
 
 /* ---------- 导航栏：与暖粉奶油壁纸协调 ---------- */
 /* 品牌标题：衬线字与 Logo 的「糖」呼应 */
 #navbar .navbar-title {
-  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
-  font-weight: 900;
-  font-size: 1.06rem;
-  letter-spacing: 0.06em;
-  line-height: 1;
-  color: #3a2530;
-}
-
-:root.dark #navbar .navbar-title {
-  color: #fff4ef;
-  text-shadow: 0 1px 10px rgba(70, 30, 48, 0.35);
-}
-
-/* 半透明毛玻璃：暗色改为暖玫瑰紫调，避免青绿壁纸透上来发灰发棕 */
-html:root:not(.dark)[data-has-wallpaper] #navbar[data-transparent-mode="semi"]>div,
-html:root:not(.dark)[data-has-wallpaper] #navbar[data-transparent-mode="semi"][data-is-home="true"]>div {
-  background: color-mix(in oklch, oklch(0.985 0.014 355) 56%, transparent) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1px 0 rgba(120, 74, 92, 0.08) !important;
-}
-
-html:root.dark[data-has-wallpaper] #navbar[data-transparent-mode="semi"]>div,
-html:root.dark[data-has-wallpaper] #navbar[data-transparent-mode="semi"][data-is-home="true"]>div {
-  background: color-mix(in oklch, oklch(0.3 0.04 355) 58%, transparent) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 232, 238, 0.1), 0 1px 0 rgba(255, 232, 238, 0.06) !important;
-}
-
-/* 暗色浮动面板（搜索/设置/音乐/下拉）同样偏暖 */
-:root.dark:not([data-wallpaper-mode="none"])[data-has-wallpaper] :is(.dropdown-content, .float-panel),
-:root.dark:not([data-wallpaper-mode="none"]) body.wallpaper-transparent :is(.dropdown-content, .float-panel) {
-  background: rgba(35, 23, 30, 0.66) !important;
-  border-color: rgba(255, 226, 235, 0.12) !important;
-}
-
-/* ---------- 导航栏：与暖粉奶油壁纸协调 ---------- */
-/* 品牌标题：衬线字与 Logo 的「糖」呼应 */
-#navbar .navbar-title {
-  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  font-family: "Tang Wordmark", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
   font-weight: 900;
   font-size: 1.06rem;
   letter-spacing: 0.06em;
