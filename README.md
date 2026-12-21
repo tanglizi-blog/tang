@@ -22,7 +22,8 @@
 - **完整博客功能**：首页精选 + 文章列表、文章详情（阅读进度、上一篇 / 下一篇）、归档、标签、关于页、404 页
 - **RSS 订阅**：自动生成 Atom 订阅源 `/feed.xml`
 - **代码高亮**：代码块带语言标签、一键复制，构建时由 Prism 完成高亮
-- **管理员后台**：打开 <https://tanglizi-blog.github.io/tang/admin/>，用 GitHub 账号登录后网页里直接新建、编辑、预览文章，保存即提交到仓库并触发自动部署；支持搜索、草稿、Markdown 工具条和 `Ctrl/Cmd + S`
+- **管理员后台**：打开 <https://tanglizi-blog.github.io/tang/admin/>，用 GitHub 账号登录后网页里直接新建、编辑、预览文章，保存即提交到仓库并触发自动部署；支持搜索、草稿、Markdown 工具条（含视频直链插入与预览试播）和 `Ctrl/Cmd + S`
+- **文章内视频直链**：正文单独一行写 `::video https://…/clip.mp4 说明`（或后台「▶ 视频」按钮插入），构建时渲染为原生 `<video>` 播放器（支持 MP4 / WebM / MOV 等），带圆角纸感外框与图注，深浅色与移动端自适应，RSS 同步输出
 - **游客留言区**：每篇文章底部都可以免登录留言（昵称 + 最多 600 字），留言由小后端存入 SQLite，管理员可在后台查看和删除；带频率限制与防机器人蜜罐，内容安全转义显示
 - **背景音乐播放器**：右下角「糖栗子电台」，内置三首实时合成的原创轻音乐（《午后糖栗子》《窗边日光》《夜读》），支持播放 / 暂停、切歌、音量调节与跨页面续播，无需任何外部音频文件；管理员可在后台「电台管理」修改歌名，或添加 MP3 / M4A / AAC / OGG 等音频直链作为新曲目
 - **阅读时长与输出优化**：自动估算阅读时间，生成 SEO / 分享卡片 meta 信息
@@ -80,6 +81,7 @@ git push -u origin main
 | 首页大标题文案 | `src/_includes/layouts/home.njk` |
 | 关于页内容 | `src/about.md` |
 | 配色、字体、圆角、版心宽度 | `src/assets/css/style.css` 开头的 `:root` 与 `[data-theme="dark"]` 变量 |
+| 文章内视频（`::video` 语法、播放器结构） | Markdown 渲染规则在 `eleventy.config.js`（`videoDirectivePlugin`），后台预览规则在 `src/assets/js/admin.js`（`videoDirectiveRule`），样式在 `src/assets/css/style.css` 的 `.prose .post-video` |
 | 背景音乐曲目、音色与音量 | `src/assets/js/music.js`（合成曲目数据与合成参数），播放器结构在 `src/_includes/partials/music-player.njk`；歌曲名称与直链曲目在管理后台「电台管理」中维护，存入后端 SQLite |
 | 冬日主题的配色与栗子/雪花装饰 | `src/assets/css/style.css` 第 12 节（`--winter-*`、`--chestnut-*` 等变量），飘雪脚本在 `src/assets/js/snow.js`，栗子插画在 `src/_includes/partials/chestnut-art.njk` |
 | 页脚署名与链接 | `src/_includes/partials/footer.njk` |
@@ -126,12 +128,14 @@ git push
 
 **插入图片**：把图片放进 `src/assets/images/`，正文里写 `![图片说明](/assets/images/图片文件名.png)`。
 
+**插入视频**：正文单独一行写 `::video 视频直链 说明文字`（说明可省略），例如 `::video https://example.com/clip.mp4 冬天第一场雪`，前台会显示为可播放的播放器；管理后台的「▶ 视频」按钮会自动帮你插入。
+
 **不想碰命令行？** 用管理员后台写也行，见下一节。
 
 ## 管理后台与游客留言区
 
 - **后台入口**：<https://tanglizi-blog.github.io/tang/admin/>，点「使用 GitHub 账号登录」，授权 GitHub 账号 `tanglizi-blog` 即可进入工作台。
-- **写文章**：左侧选「新建文章」，填标题、链接名（英文小写与短横线）、日期、标签、摘要和正文；右侧可切到预览。保存后后台会通过 GitHub API 把 Markdown 提交到 `src/posts/`，约 1 分钟后 GitHub Actions 自动重新发布。
+- **写文章**：左侧选「新建文章」，填标题、链接名（英文小写与短横线）、日期、标签、摘要和正文；点 Markdown 工具条末尾的「▶ 视频」可以填视频直链与说明插入正文（`::video` 指令），切到「预览」即可试播。保存后后台会通过 GitHub API 把 Markdown 提交到 `src/posts/`，约 1 分钟后 GitHub Actions 自动重新发布。
 - **留言管理**：后台左侧切到「留言管理」可查看全部游客留言并删除不合适的留言。
 - **电台管理**：后台左侧切到「电台管理」可修改三首内置曲目的歌名，也可以填写名称与 `http(s)` 音频直链添加新曲目、试听或删除直链曲目（内置合成曲目只能改名）。改动即时生效，读者刷新页面后播放器就会读取最新歌单；直链加载失败时会自动跳到下一首，播放器内也会给出提示。
 - **留言区**：文章页底部自动出现留言板，读取站点配置里 `site.backend` 指向的后端接口；没配后端时不会渲染。

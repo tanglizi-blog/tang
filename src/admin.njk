@@ -174,7 +174,28 @@ eleventyExcludeFromCollections: true
                   <button type="button" class="md-btn" data-md="link" title="链接">链接</button>
                   <button type="button" class="md-btn" data-md="ul" title="无序列表">• 列表</button>
                   <button type="button" class="md-btn" data-md="ol" title="有序列表">1. 列表</button>
+                  <button type="button" class="md-btn md-btn-video" id="mdVideoBtn" title="插入视频直链" aria-expanded="false" aria-controls="videoInsertPanel">▶ 视频</button>
                 </div>
+              </div>
+              <div class="video-insert" id="videoInsertPanel" hidden>
+                <div class="video-insert-grid">
+                  <label class="field">
+                    <span class="field-label">视频直链</span>
+                    <input class="field-input mono-input" id="videoInsertUrl" type="url" maxlength="500" placeholder="https://example.com/clip.mp4" autocomplete="off" spellcheck="false">
+                  </label>
+                  <label class="field">
+                    <span class="field-label">说明文字（可选）</span>
+                    <input class="field-input" id="videoInsertCaption" type="text" maxlength="80" placeholder="例如：冬天第一场雪" autocomplete="off">
+                  </label>
+                </div>
+                <div class="video-insert-foot">
+                  <span class="field-hint">支持 MP4 / WebM / MOV 等浏览器可直接播放的公开视频直链，会以播放器形式出现在正文里。</span>
+                  <div class="video-insert-actions">
+                    <button class="btn btn-ghost btn-sm" id="videoInsertCancel" type="button">取消</button>
+                    <button class="btn btn-primary btn-sm" id="videoInsertConfirm" type="button">插入正文</button>
+                  </div>
+                </div>
+                <div class="admin-alert admin-alert-error" id="videoInsertError" role="alert" hidden></div>
               </div>
               <textarea class="editor-area" id="postBody" spellcheck="false" placeholder="正文从这里开始，支持 Markdown 语法…"></textarea>
               <div class="editor-foot">
@@ -199,6 +220,8 @@ eleventyExcludeFromCollections: true
                   <dd>用逗号分隔，标签页会自动汇总。</dd>
                   <dt>图片</dt>
                   <dd>把图片放进仓库 <code>src/assets/images/</code>，正文用 <code>![说明](/assets/images/xxx.png)</code> 引用。</dd>
+                  <dt>视频</dt>
+                  <dd>点正文上方的「▶ 视频」填入直链即可插入；也可以单独一行写 <code>::video https://…/clip.mp4 说明</code>。</dd>
                   <dt>快捷键</dt>
                   <dd><kbd>Ctrl</kbd> + <kbd>S</kbd> 快速保存。</dd>
                 </dl>

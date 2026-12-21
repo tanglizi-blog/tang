@@ -1309,6 +1309,44 @@ dd {
   box-shadow: var(--shadow-sm);
 }
 
+/* 文章内视频直链（::video 指令 / 管理后台「插入视频」） */
+.prose .post-video {
+  margin: 1.8em 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg-elev);
+  box-shadow: var(--shadow-sm);
+}
+
+.prose .post-video video {
+  display: block;
+  width: 100%;
+  max-height: min(72vh, 620px);
+  border-radius: 10px;
+  background: #0e0c0a;
+  outline: none;
+}
+
+.prose .post-video video:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.prose .post-video figcaption {
+  margin-top: 9px;
+  padding: 0 4px 1px;
+  color: var(--ink-faint);
+  font-size: 0.76rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.prose .post-video figcaption::before {
+  content: "▸ ";
+  color: var(--accent);
+}
+
 .prose table {
   display: block;
   width: 100%;

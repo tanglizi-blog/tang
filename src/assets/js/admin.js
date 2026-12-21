@@ -76,6 +76,13 @@
     tabWrite: $("tabWrite"),
     tabPreview: $("tabPreview"),
     toolbar: $("mdToolbar"),
+    videoBtn: $("mdVideoBtn"),
+    videoPanel: $("videoInsertPanel"),
+    videoUrl: $("videoInsertUrl"),
+    videoCaption: $("videoInsertCaption"),
+    videoCancel: $("videoInsertCancel"),
+    videoConfirm: $("videoInsertConfirm"),
+    videoError: $("videoInsertError"),
     toast: $("adminToast")
   };
 
@@ -370,6 +377,7 @@
     el.commentsView.hidden = true;
     el.musicView.hidden = true;
     el.emptyView.hidden = false;
+    resetVideoPanel();
     stopMusicPreview();
     loadPosts();
     refreshCommentCount();
@@ -555,6 +563,7 @@
     el.commentsView.hidden = view !== "comments";
     el.musicView.hidden = view !== "music";
     if (view !== "music") stopMusicPreview();
+    if (view !== "editor") resetVideoPanel();
     state.view = view;
   }
 
@@ -568,6 +577,7 @@
   function openPost(post) {
     state.current = post;
     state.isNew = false;
+    resetVideoPanel();
     setForm({
       title: post.title,
       slug: post.slug,
@@ -593,6 +603,7 @@
     if (!confirmDiscard()) return;
     state.current = null;
     state.isNew = true;
+    resetVideoPanel();
     setForm({ title: "", slug: "", date: localToday(), tags: "", description: "", draft: false, body: "" });
     el.slug.readOnly = false;
     el.cancelEdit.hidden = false;
@@ -622,13 +633,148 @@
     });
   }
 
+  function renderVideoFigure(url, caption) {
+    var safeUrl = escapeHtml(url);
+    var cap = caption ? "<figcaption>" + escapeHtml(caption) + "</figcaption>" : "";
+    return '<figure class="post-video"><video controls preload="metadata" playsinline src="' + safeUrl + '"></video>' + cap + "</figure>";
+  }
+
+  /* 与管理端 eleventy.config.js 保持同一套 ::video 语法 */
+  function videoDirectiveRule(state, startLine, endLine, silent) {
+    if (state.sCount[startLine] - state.blkIndent >= 4) return false;
+    var pos = state.bMarks[startLine] + state.tShift[startLine];
+    var max = state.eMarks[startLine];
+    var match = /^::video[ \t]+(\S+)(?:[ \t]+(.+))?$/.exec(state.src.slice(pos, max).trim());
+    if (!match) return false;
+    var url = match[1];
+    if (url.length > 500 || !/^https?:\/\/[^\s/]+/i.test(url)) return false;
+    var caption = (match[2] || "").trim();
+    if (/^["“].*["”]$/.test(caption)) caption = caption.slice(1, -1).trim();
+    if (caption.length > 120) caption = caption.slice(0, 120);
+    if (silent) return true;
+    var token = state.push("video_directive", "figure", 0);
+    token.block = true;
+    token.meta = { url: url, caption: caption };
+    token.map = [startLine, startLine + 1];
+    state.line = startLine + 1;
+    return true;
+  }
+
   function ensureMarkdown() {
     if (md) return md;
     if (window.markdownit) {
       md = window.markdownit({ html: false, linkify: true, breaks: true });
+      md.block.ruler.before("paragraph", "video_directive", videoDirectiveRule);
+      md.renderer.rules.video_directive = function (tokens, idx) {
+        var meta = tokens[idx].meta || {};
+        return renderVideoFigure(meta.url, meta.caption);
+      };
       return md;
     }
     return null;
+  }
+
+  /* ---------- 插入视频直链 ---------- */
+  function hideVideoError() {
+    if (!el.videoError) return;
+    el.videoError.hidden = true;
+    el.videoError.textContent = "";
+  }
+
+  function showVideoError(message) {
+    if (!el.videoError) return;
+    el.videoError.textContent = message;
+    el.videoError.hidden = false;
+  }
+
+  function closeVideoPanel(returnFocus) {
+    if (!el.videoPanel || el.videoPanel.hidden) {
+      if (returnFocus && el.videoBtn) el.videoBtn.focus();
+      return;
+    }
+    el.videoPanel.hidden = true;
+    el.videoBtn.setAttribute("aria-expanded", "false");
+    hideVideoError();
+    if (returnFocus) el.videoBtn.focus();
+  }
+
+  function resetVideoPanel() {
+    if (!el.videoPanel) return;
+    el.videoPanel.hidden = true;
+    el.videoBtn.setAttribute("aria-expanded", "false");
+    hideVideoError();
+    el.videoUrl.value = "";
+    el.videoCaption.value = "";
+  }
+
+  function openVideoPanel() {
+    if (!el.videoPanel || !el.videoPanel.hidden) return;
+    if (state.previewMode) setPreviewMode(false, false);
+    el.videoPanel.hidden = false;
+    el.videoBtn.setAttribute("aria-expanded", "true");
+    hideVideoError();
+    el.videoUrl.focus();
+  }
+
+  function toggleVideoPanel() {
+    if (el.videoPanel.hidden) openVideoPanel();
+    else closeVideoPanel(true);
+  }
+
+  function validateVideoUrl(url) {
+    if (!url) return "请填写视频直链";
+    if (/\s/.test(url)) return "视频直链中不能包含空格或换行";
+    if (!/^https?:\/\/[^\s/]+/i.test(url)) return "视频直链需以 http:// 或 https:// 开头";
+    if (url.length > 500) return "视频直链不能超过 500 个字符";
+    return "";
+  }
+
+  function insertDirectiveBlock(text) {
+    var ta = el.body;
+    var start = ta.selectionStart;
+    var end = ta.selectionEnd;
+    var value = ta.value;
+    var before = value.slice(0, start);
+    var after = value.slice(end);
+    var lead = "";
+    if (before) {
+      if (/\n\n$/.test(before)) lead = "";
+      else if (before.charAt(before.length - 1) === "\n") lead = "\n";
+      else lead = "\n\n";
+    }
+    var trail = "";
+    if (after) {
+      if (/^\n\n/.test(after)) trail = "";
+      else if (after.charAt(0) === "\n") trail = "\n";
+      else trail = "\n\n";
+    }
+    setNativeValue(ta, before + lead + text + trail + after);
+    var caret = before.length + lead.length + text.length;
+    ta.focus();
+    ta.setSelectionRange(caret, caret);
+  }
+
+  function confirmInsertVideo() {
+    hideVideoError();
+    var url = el.videoUrl.value.trim();
+    var caption = el.videoCaption.value.trim().replace(/\s+/g, " ");
+    var problem = validateVideoUrl(url);
+    if (problem) {
+      showVideoError(problem);
+      el.videoUrl.focus();
+      return;
+    }
+    if (caption.length > 80) {
+      showVideoError("说明文字不能超过 80 个字");
+      el.videoCaption.focus();
+      return;
+    }
+    insertDirectiveBlock("::video " + url + (caption ? " " + caption : ""));
+    el.videoUrl.value = "";
+    el.videoCaption.value = "";
+    closeVideoPanel(false);
+    updateDirtyState();
+    toast("视频已插入正文，保存发布后可在文章里播放", "success");
   }
 
   function renderPreview() {
@@ -642,6 +788,7 @@
   }
 
   function setPreviewMode(preview, focusEditor) {
+    if (preview) closeVideoPanel(false);
     state.previewMode = !!preview;
     el.tabWrite.classList.toggle("is-active", !preview);
     el.tabPreview.classList.toggle("is-active", !!preview);
@@ -1290,9 +1437,29 @@
   el.tabWrite.addEventListener("click", function () { setPreviewMode(false, true); });
   el.tabPreview.addEventListener("click", function () { setPreviewMode(true, false); });
   el.toolbar.addEventListener("click", function (event) {
+    if (event.target.closest("#mdVideoBtn")) {
+      toggleVideoPanel();
+      return;
+    }
     var btn = event.target.closest("button[data-md]");
     if (!btn) return;
     applyMarkdownAction(btn.dataset.md);
+  });
+
+  el.videoCancel.addEventListener("click", function () { closeVideoPanel(true); });
+  el.videoConfirm.addEventListener("click", confirmInsertVideo);
+  el.videoUrl.addEventListener("input", hideVideoError);
+  el.videoCaption.addEventListener("input", hideVideoError);
+  [el.videoUrl, el.videoCaption].forEach(function (input) {
+    input.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        confirmInsertVideo();
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        closeVideoPanel(true);
+      }
+    });
   });
 
   el.body.addEventListener("keydown", function (event) {
