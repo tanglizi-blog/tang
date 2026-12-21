@@ -1,0 +1,21 @@
+---
+// 糖栗子 · 冬日飘雪（Canvas，移植自 Eleventy 站 snow.js）
+// 画布与脚本放在 Layout 中（Swup 容器之外），切页时飘雪持续绘制不重启。
+import "@/styles/tang-widgets.css";
+import snowJs from "@/assets/js/tang-snow.js?raw";
+import { tangConfig } from "@/config/tangConfig";
+
+const enabled = tangConfig.snow.enable;
+---
+
+{
+	enabled && (
+		<>
+			<canvas class="snowfall" id="snowfall" aria-hidden="true" />
+			<script
+				is:inline
+				set:html={`(function(){ if (window.__tangSnowBooted) return; window.__tangSnowBooted = true; ${snowJs} })();`}
+			/>
+		</>
+	)
+}

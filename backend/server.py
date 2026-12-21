@@ -36,7 +36,7 @@ DEFAULT_CONFIG = {
     "branch": "main",
     "redirect_uri": "https://tanglizi-blog.github.io/tang/admin/",
     "allowed_origins": ["https://tanglizi-blog.github.io"],
-    "posts_dir": "src/posts",
+    "posts_dir": "src/content/posts",
     "max_comments_per_minute": 4,
 }
 
@@ -266,7 +266,19 @@ def parse_front_matter(text):
             try:
                 val = json.loads(raw)
             except Exception:  # noqa: BLE001
-                val = raw
+                if raw.startswith("[") and raw.endswith("]"):
+                    # 兼容 YAML 行内数组写法（如 tags: [随笔, 博客]）
+                    inner = raw[1:-1].strip()
+                    if not inner:
+                        val = []
+                    else:
+                        val = [
+                            part.strip().strip('"').strip("'")
+                            for part in inner.split(",")
+                            if part.strip()
+                        ]
+                else:
+                    val = raw
         elif raw == "true":
             val = True
         elif raw == "false":
@@ -280,7 +292,8 @@ def parse_front_matter(text):
 def post_from_content(filename, text, sha):
     meta, body = parse_front_matter(text)
     title = str(meta.get("title") or filename)
-    date = str(meta.get("date") or "")[:10]
+    # Firefly 使用 published；兼容 Eleventy 时代的 date 字段
+    date = str(meta.get("published") or meta.get("date") or "")[:10]
     tags = meta.get("tags")
     if not isinstance(tags, list):
         tags = []
@@ -346,16 +359,26 @@ def normalize_post_payload(payload, is_new):
 
 
 def render_markdown_file(post):
+    """输出 Firefly（Astro）文章 front matter。"""
+    tags = post.get("tags") or []
     lines = [
         "---",
-        "layout: layouts/post.njk",
         f"title: {json.dumps(post['title'], ensure_ascii=False)}",
-        f"date: {post['date']}",
-        f"description: {json.dumps(post['description'], ensure_ascii=False)}",
-        f"tags: {json.dumps(post['tags'], ensure_ascii=False)}",
+        f"published: {post['date']}",
     ]
-    if post["draft"]:
-        lines.append("draft: true")
+    if post.get("updated"):
+        lines.append(f"updated: {post['updated']}")
+    lines.append(f"description: {json.dumps(post.get('description') or '', ensure_ascii=False)}")
+    lines.append("tags: [" + ", ".join(json.dumps(t, ensure_ascii=False) for t in tags) + "]")
+    lines.append(f"category: {json.dumps(post.get('category') or '随笔', ensure_ascii=False)}")
+    if post.get("image"):
+        lines.append(f"image: {json.dumps(post['image'], ensure_ascii=False)}")
+    for key in ("pinned", "comment"):
+        if key in post:
+            lines.append(f"{key}: {'true' if post[key] else 'false'}")
+    if post.get("password"):
+        lines.append(f"password: {json.dumps(post['password'], ensure_ascii=False)}")
+    lines.append(f"draft: {'true' if post.get('draft') else 'false'}")
     lines.append("---")
     lines.append("")
     lines.append(post["body"].rstrip())
@@ -462,6 +485,13 @@ def github_save_post(token, slug, post, base_sha=None, message=None):
     current_sha = existing["sha"]
     if base_sha and base_sha != current_sha:
         raise ApiError(409, "这篇文章在别处有更新，请刷新列表后再保存，避免覆盖")
+    # 保留后台表单不管理的 front matter 字段（封面、分类、置顶、加密等）
+    existing_meta, _ = parse_front_matter(existing["content"])
+    merged = dict(post)
+    for key in ("image", "category", "pinned", "comment", "lang", "author", "password", "series", "seriesOrder"):
+        if key in existing_meta and key not in merged:
+            merged[key] = existing_meta[key]
+    post = merged
     payload = {
         "message": message or f"更新文章：{post['title']}（来自管理后台）",
         "content": base64.b64encode(render_markdown_file(post).encode("utf-8")).decode("ascii"),

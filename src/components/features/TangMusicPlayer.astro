@@ -1,0 +1,89 @@
+---
+// 糖栗子电台 · 背景音乐播放器（移植自 Eleventy 站 partials/music-player.njk + music.js）
+// 放在 Layout 的 <slot /> 之后（Swup 容器之外），切页时保持播放不中断；
+// 曲目名称与音频直链来自后台「电台管理」（后端 GET /api/music）。
+// 内联脚本在 Swup 切页时会随整页内联脚本重跑，用 window.__tangMusicBooted 防止重复绑定。
+import "@/styles/tang-widgets.css";
+import musicJs from "@/assets/js/tang-music.js?raw";
+import { tangConfig } from "@/config/tangConfig";
+
+const { api, sharecode } = tangConfig.backend;
+---
+
+<aside
+	class="music-player"
+	id="musicPlayer"
+	data-open="false"
+	data-playing="false"
+	aria-label="背景音乐播放器"
+	hidden
+	data-api={api}
+	data-sharecode={sharecode}
+>
+	<button
+		class="music-fab"
+		id="musicFab"
+		type="button"
+		aria-label="打开背景音乐播放器"
+		aria-expanded="false"
+		aria-controls="musicPanel"
+		title="糖栗子电台 · 背景音乐"
+	>
+		<span class="music-fab-ring" aria-hidden="true"></span>
+		<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+			<path d="M9 18V5.5L19 3v12.5"></path>
+			<circle cx="6.5" cy="18" r="2.5"></circle>
+			<circle cx="16.5" cy="15.5" r="2.5"></circle>
+		</svg>
+		<span class="music-fab-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+	</button>
+
+	<section class="music-panel" id="musicPanel" aria-label="糖栗子电台" aria-hidden="true">
+		<div class="music-head">
+			<span class="music-disc" id="musicDisc" aria-hidden="true"><span>糖</span></span>
+			<div class="music-meta">
+				<p class="music-kicker">
+					<span class="music-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+					<span>糖栗子电台</span>
+					<span class="music-index" id="musicIndex">00 / 00</span>
+				</p>
+				<p class="music-title" id="musicTitle" aria-live="polite">糖栗子电台</p>
+			</div>
+			<button class="music-min" id="musicMin" type="button" aria-label="收起播放器" title="收起">
+				<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+			</button>
+		</div>
+
+		<div class="music-track">
+			<div class="music-progress" aria-hidden="true"><span id="musicProgress"></span></div>
+			<div class="music-times" aria-hidden="true">
+				<span id="musicElapsed">00:00</span>
+				<span id="musicDuration">--:--</span>
+			</div>
+		</div>
+
+		<div class="music-controls">
+			<button class="music-btn" id="musicPrev" type="button" aria-label="上一首" title="上一首">
+				<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M7 6.5a1 1 0 0 1 2 0v11a1 1 0 0 1-2 0zM18.4 6.2a1 1 0 0 1 1.6.8v10a1 1 0 0 1-1.6.8l-7.3-5a1 1 0 0 1 0-1.6z"></path></svg>
+			</button>
+			<button class="music-play" id="musicPlay" type="button" aria-label="播放背景音乐" title="播放">
+				<svg class="music-icon-play" viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M8 5.2a1 1 0 0 1 1.5-.87l9.2 5.4a1.2 1.2 0 0 1 0 2.08l-9.2 5.4A1 1 0 0 1 8 16.34z"></path></svg>
+				<svg class="music-icon-pause" viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"></rect><rect x="13.5" y="5" width="4" height="14" rx="1.2"></rect></svg>
+			</button>
+			<button class="music-btn" id="musicNext" type="button" aria-label="下一首" title="下一首">
+				<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M15 6.5a1 1 0 0 1 2 0v11a1 1 0 0 1-2 0zM5.6 6.2A1 1 0 0 0 4 7v10a1 1 0 0 0 1.6.8l7.3-5a1 1 0 0 0 0-1.6z"></path></svg>
+			</button>
+			<label class="music-vol" for="musicVol">
+				<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M11 5 6.5 9H3v6h3.5L11 19z"></path>
+					<path class="music-vol-wave1" d="M15.5 9.2a4 4 0 0 1 0 5.6"></path>
+					<path class="music-vol-wave2" d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"></path>
+				</svg>
+				<input type="range" id="musicVol" min="0" max="100" value="55" step="1" aria-label="背景音乐音量" />
+			</label>
+		</div>
+		<p class="music-note" id="musicNote" role="status" hidden></p>
+	</section>
+</aside>
+
+<script is:inline set:html={`(function(){ if (window.__tangMusicBooted) return; window.__tangMusicBooted = true; ${musicJs} })();`}></script>

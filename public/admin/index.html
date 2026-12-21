@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var theme = "light";
+      try {
+        theme = localStorage.getItem("blog-theme") ||
+          (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      } catch (e) {}
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <title>管理后台 · 糖栗子</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f2ea">
+  <link rel="icon" href="/tang/favicon/tang-32.png" type="image/png">
+  <link rel="stylesheet" href="/tang/assets/admin/style.css">
+  <link rel="stylesheet" href="/tang/assets/admin/admin.css">
+</head>
+<body class="admin-body"
+  data-api="https://tangblog-service.app.workbuddy.host/api"
+  data-sharecode="W2BDR2STBX"
+  data-home="/tang/"
+  data-site-title="糖栗子">
+  <div class="admin-app" id="adminApp">
+  <header class="admin-top">
+    <a class="admin-brand" href="/tang/">
+      <span class="brand-mark" aria-hidden="true">糖</span>
+      <span class="admin-brand-text">
+        <strong>糖栗子</strong>
+        <small>管理后台</small>
+      </span>
+    </a>
+    <div class="admin-top-actions">
+      <a class="admin-top-link" href="/tang/" target="_blank" rel="noopener">查看博客 ↗</a>
+      <button class="admin-icon-btn" id="adminTheme" type="button" aria-label="切换深浅色主题" title="切换深浅色主题">
+        <svg class="icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.2v2.2M12 19.6v2.2M4.2 12H2M22 12h-2.2M5.6 5.6 4.1 4.1M19.9 19.9l-1.5-1.5M18.4 5.6l1.5-1.5M4.1 19.9l1.5-1.5"/></svg>
+      </button>
+      <div class="admin-user" id="adminUser" hidden>
+        <img class="admin-avatar" id="adminAvatar" src="" alt="" width="28" height="28">
+        <span class="admin-user-name" id="adminLogin"></span>
+        <button class="admin-logout" id="adminLogout" type="button">退出</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <div class="admin-boot" id="adminBoot">
+      <span class="admin-spinner" aria-hidden="true"></span>
+      <p>正在确认登录状态…</p>
+    </div>
+
+    <!-- 登录 -->
+    <section class="admin-login" id="adminLoginView" hidden>
+      <div class="login-card">
+        <span class="login-mark" aria-hidden="true">糖</span>
+        <p class="eyebrow">Admin Console</p>
+        <h1 class="login-title">管理员登录</h1>
+        <p class="login-lead">使用博客所有者的 GitHub 账号登录，即可在线撰写、修改文章，并管理读者留言。仅管理员账号 <code>@tanglizi-blog</code> 可以进入。</p>
+        <button class="btn btn-primary login-btn" id="githubLoginBtn" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2.17c-3.2.7-3.88-1.36-3.88-1.36-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.04 1.77 2.72 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+          <span id="githubLoginLabel">使用 GitHub 账号登录</span>
+        </button>
+        <p class="login-note">登录时会跳转到 GitHub 完成授权，本站不会接触你的 GitHub 密码。</p>
+        <div class="admin-alert admin-alert-error" id="loginError" role="alert" hidden></div>
+        <div class="login-loading" id="loginLoading" hidden>
+          <span class="admin-spinner" aria-hidden="true"></span>
+          <span>正在完成登录验证…</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 工作台 -->
+    <section class="admin-shell" id="adminShell" hidden>
+      <aside class="admin-side">
+        <div class="side-head">
+          <div>
+            <p class="side-eyebrow">Workspace</p>
+            <h2 class="side-title">文章管理</h2>
+          </div>
+          <button class="btn btn-primary side-new" id="newPostBtn" type="button">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            新建
+          </button>
+        </div>
+        <label class="side-search">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+          <input type="search" id="postSearch" placeholder="搜索标题、标签…" autocomplete="off">
+        </label>
+        <nav class="post-list" id="postList" aria-label="文章列表"></nav>
+        <div class="side-foot">
+          <p class="side-stats">共 <strong id="postTotal">0</strong> 篇 · <strong id="postDraftCount">0</strong> 篇草稿</p>
+          <div class="side-tabs">
+            <button class="side-tab" id="openCommentsAdmin" type="button">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2.2-3.3A8 8 0 1 1 21 12z"/></svg>
+              留言管理 <span class="side-tab-count" id="adminCommentCount">—</span>
+            </button>
+            <button class="side-tab" id="openMusicAdmin" type="button">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5.5L19 3v12.5"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></svg>
+              电台管理 <span class="side-tab-count" id="adminMusicCount">—</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <div class="admin-content">
+        <!-- 空状态 -->
+        <div class="editor-empty" id="editorEmpty">
+          <div class="empty-illo" aria-hidden="true">
+            <span class="empty-mark">糖</span>
+          </div>
+          <h2>今天想写点什么？</h2>
+          <p>从左侧选择一篇文章继续修改，或者新建一篇文章。<br>保存后会提交到 GitHub 仓库并自动部署上线。</p>
+          <button class="btn btn-primary" id="emptyNewBtn" type="button">写一篇新文章</button>
+          <ul class="empty-tips">
+            <li>支持 Markdown 语法与实时预览</li>
+            <li>草稿不会出现在线上</li>
+            <li>通常 1 分钟内完成发布</li>
+          </ul>
+        </div>
+
+        <!-- 编辑器 -->
+        <div class="editor-view" id="editorView" hidden>
+          <header class="editor-head">
+            <div class="editor-head-info">
+              <p class="editor-kicker" id="editorKicker">编辑文章</p>
+              <h2 class="editor-heading" id="editorHeading">未命名文章</h2>
+            </div>
+            <div class="editor-actions">
+              <a class="btn btn-ghost btn-sm" id="viewOnlineBtn" href="#" target="_blank" rel="noopener" hidden>查看线上文章 ↗</a>
+              <button class="btn btn-ghost btn-sm" id="cancelEditBtn" type="button" hidden>取消</button>
+              <button class="btn btn-primary btn-sm save-btn" id="savePostBtn" type="button">
+                <span class="save-label" id="saveLabel">保存并发布</span>
+                <span class="btn-spinner" id="saveSpinner" hidden aria-hidden="true"></span>
+              </button>
+            </div>
+          </header>
+
+          <div class="editor-grid">
+            <div class="editor-main">
+              <label class="field">
+                <span class="field-label">标题</span>
+                <input class="field-input title-input" id="postTitle" type="text" maxlength="80" placeholder="给这篇文章起个标题" autocomplete="off">
+              </label>
+
+              <div class="field-grid field-grid-2">
+                <label class="field">
+                  <span class="field-label">文章网址名（slug）</span>
+                  <input class="field-input mono-input" id="postSlug" type="text" maxlength="60" placeholder="例如 my-new-post" autocomplete="off" spellcheck="false">
+                  <span class="field-hint" id="slugHint">小写字母、数字、短横线；保存后不可修改</span>
+                </label>
+                <label class="field">
+                  <span class="field-label">发布日期</span>
+                  <input class="field-input" id="postDate" type="date">
+                </label>
+              </div>
+
+              <div class="field-grid field-grid-2">
+                <label class="field">
+                  <span class="field-label">标签</span>
+                  <input class="field-input" id="postTags" type="text" placeholder="随笔, 阅读, 技术" autocomplete="off">
+                  <span class="field-hint">用逗号分隔，最多 8 个</span>
+                </label>
+                <label class="field field-check">
+                  <span class="field-label">发布状态</span>
+                  <span class="check-box">
+                    <input id="postDraft" type="checkbox">
+                    <span class="check-ui" aria-hidden="true"></span>
+                    <span>保存为草稿（暂不在线上显示）</span>
+                  </span>
+                </label>
+              </div>
+
+              <label class="field">
+                <span class="field-label">摘要</span>
+                <textarea class="field-input field-textarea" id="postDescription" rows="2" maxlength="300" placeholder="一两句话，会显示在首页列表和 RSS 里"></textarea>
+              </label>
+
+              <div class="editor-body-head">
+                <div class="editor-tabs" role="tablist" aria-label="正文模式">
+                  <button class="editor-tab is-active" id="tabWrite" type="button" role="tab" aria-selected="true">正文</button>
+                  <button class="editor-tab" id="tabPreview" type="button" role="tab" aria-selected="false">预览</button>
+                </div>
+                <div class="md-toolbar" id="mdToolbar" aria-label="Markdown 快捷工具">
+                  <button type="button" class="md-btn" data-md="h2" title="二级标题">H2</button>
+                  <button type="button" class="md-btn" data-md="bold" title="加粗"><strong>B</strong></button>
+                  <button type="button" class="md-btn" data-md="italic" title="斜体"><em>I</em></button>
+                  <button type="button" class="md-btn" data-md="quote" title="引用">❝</button>
+                  <button type="button" class="md-btn" data-md="code" title="行内代码"><code>&lt;/&gt;</code></button>
+                  <button type="button" class="md-btn" data-md="codeblock" title="代码块">{ }</button>
+                  <button type="button" class="md-btn" data-md="link" title="链接">链接</button>
+                  <button type="button" class="md-btn" data-md="ul" title="无序列表">• 列表</button>
+                  <button type="button" class="md-btn" data-md="ol" title="有序列表">1. 列表</button>
+                  <button type="button" class="md-btn md-btn-video" id="mdVideoBtn" title="插入视频直链" aria-expanded="false" aria-controls="videoInsertPanel">▶ 视频</button>
+                </div>
+              </div>
+              <div class="video-insert" id="videoInsertPanel" hidden>
+                <div class="video-insert-grid">
+                  <label class="field">
+                    <span class="field-label">视频直链</span>
+                    <input class="field-input mono-input" id="videoInsertUrl" type="url" maxlength="500" placeholder="https://example.com/clip.mp4" autocomplete="off" spellcheck="false">
+                  </label>
+                  <label class="field">
+                    <span class="field-label">说明文字（可选）</span>
+                    <input class="field-input" id="videoInsertCaption" type="text" maxlength="80" placeholder="例如：冬天第一场雪" autocomplete="off">
+                  </label>
+                </div>
+                <div class="video-insert-foot">
+                  <span class="field-hint">支持 MP4 / WebM / MOV 等浏览器可直接播放的公开视频直链，会以播放器形式出现在正文里。</span>
+                  <div class="video-insert-actions">
+                    <button class="btn btn-ghost btn-sm" id="videoInsertCancel" type="button">取消</button>
+                    <button class="btn btn-primary btn-sm" id="videoInsertConfirm" type="button">插入正文</button>
+                  </div>
+                </div>
+                <div class="admin-alert admin-alert-error" id="videoInsertError" role="alert" hidden></div>
+              </div>
+              <textarea class="editor-area" id="postBody" spellcheck="false" placeholder="正文从这里开始，支持 Markdown 语法…"></textarea>
+              <div class="editor-foot">
+                <span id="bodyCount">0 字</span>
+                <span id="dirtyState" class="dirty-state">已同步</span>
+              </div>
+              <div class="prose editor-preview" id="postPreview" hidden></div>
+            </div>
+
+            <aside class="editor-side">
+              <div class="side-card">
+                <h3>发布说明</h3>
+                <p>保存后会提交到 GitHub 仓库，Actions 自动构建并发布，通常约 1 分钟后在博客上线。</p>
+                <p class="side-warning">编辑已有文章会直接覆盖原文件，请确认内容后再保存。</p>
+              </div>
+              <div class="side-card">
+                <h3>写作提示</h3>
+                <dl class="hint-list">
+                  <dt>草稿</dt>
+                  <dd>勾选后不出现在首页、归档、标签和 RSS。</dd>
+                  <dt>标签</dt>
+                  <dd>用逗号分隔，标签页会自动汇总。</dd>
+                  <dt>图片</dt>
+                  <dd>把图片放进仓库 <code>src/assets/images/</code>，正文用 <code>![说明](/assets/images/xxx.png)</code> 引用。</dd>
+                  <dt>视频</dt>
+                  <dd>点正文上方的「▶ 视频」填入直链即可插入；也可以单独一行写 <code>::video https://…/clip.mp4 说明</code>。</dd>
+                  <dt>快捷键</dt>
+                  <dd><kbd>Ctrl</kbd> + <kbd>S</kbd> 快速保存。</dd>
+                </dl>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <!-- 留言管理 -->
+        <div class="comments-admin" id="commentsAdminView" hidden>
+          <header class="comments-admin-head">
+            <div>
+              <p class="editor-kicker">Moderation</p>
+              <h2 class="comments-admin-title">留言管理</h2>
+              <p class="comments-admin-sub">共 <strong id="commentsTotal">0</strong> 条读者留言，最新留言排在前面。</p>
+            </div>
+            <div class="editor-actions">
+              <button class="btn btn-ghost btn-sm" id="commentsBackBtn" type="button">返回文章</button>
+              <button class="btn btn-ghost btn-sm" id="commentsRefreshBtn" type="button">刷新列表</button>
+            </div>
+          </header>
+          <div class="comments-admin-list" id="commentsAdminList"></div>
+        </div>
+
+        <!-- 电台管理 -->
+        <div class="comments-admin music-admin" id="musicAdminView" hidden>
+          <header class="comments-admin-head">
+            <div>
+              <p class="editor-kicker">Radio Station</p>
+              <h2 class="comments-admin-title">糖栗子电台管理</h2>
+              <p class="comments-admin-sub">播放器只播放这里添加的音频直链：可改名、试听或删除。改动立即生效，读者刷新页面后播放器就会更新。</p>
+            </div>
+            <div class="editor-actions">
+              <button class="btn btn-ghost btn-sm" id="musicBackBtn" type="button">返回文章</button>
+              <button class="btn btn-ghost btn-sm" id="musicRefreshBtn" type="button">刷新列表</button>
+            </div>
+          </header>
+
+          <form class="music-add" id="musicAddForm" novalidate>
+            <h3 class="music-add-title">添加直链曲目</h3>
+            <div class="music-add-grid">
+              <label class="field">
+                <span class="field-label">歌曲名称</span>
+                <input class="field-input" id="musicNewTitle" type="text" maxlength="40" placeholder="例如：雪落的声音" autocomplete="off">
+              </label>
+              <label class="field">
+                <span class="field-label">音频直链</span>
+                <input class="field-input mono-input" id="musicNewUrl" type="url" maxlength="500" placeholder="https://example.com/song.mp3" autocomplete="off" spellcheck="false">
+              </label>
+              <button class="btn btn-primary music-add-btn" id="musicAddBtn" type="submit">添加曲目</button>
+            </div>
+            <p class="field-hint">支持 MP3 / M4A / AAC / OGG 等浏览器可直接播放的公开音频地址；部分站点有防盗链时可能无法播放。曲目全部删空后，前台将不再显示播放器。</p>
+            <div class="admin-alert admin-alert-error" id="musicAddError" role="alert" hidden></div>
+          </form>
+
+          <div class="music-admin-list" id="musicAdminList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="admin-toast" id="adminToast" role="status" aria-live="polite" hidden></div>
+</div>
+
+  <script src="/tang/assets/admin/markdown-it.min.js" defer></script>
+  <script src="/tang/assets/admin/admin.js" defer></script>
+</body>
+</html>

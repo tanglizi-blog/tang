@@ -1,0 +1,59 @@
+---
+import { url } from "@/utils/url-utils";
+import { getEntry, render } from "astro:content";
+import TangComments from "@components/comment/TangComments.astro";
+import Markdown from "@components/common/Markdown.astro";
+import { Icon } from "astro-icon/components";
+import { siteConfig } from "@/config";
+import I18nKey from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import "@/styles/pages/common.css";
+
+// 检查页面是否启用
+if (!siteConfig.pages.guestbook) {
+	return Astro.redirect(url("/404/"));
+}
+
+const guestbookPost = await getEntry("spec", "guestbook");
+
+if (!guestbookPost) {
+	throw new Error("guestbook page content not found");
+}
+
+const { Content } = await render(guestbookPost);
+
+// 页面标题和描述
+const title = i18n(I18nKey.guestbook);
+const description = i18n(I18nKey.guestbookDescription);
+---
+
+<MainGridLayout title={title} description={description}>
+  <div
+    class="flex w-full rounded-(--radius-large) overflow-hidden relative min-h-32"
+  >
+    <div class="card-base z-10 px-9 py-6 relative w-full">
+      <!-- 页面标题和描述 -->
+      <div class="mb-8">
+        <div class="page-heading">
+          <div class="page-icon" aria-hidden="true">
+            <Icon name="material-symbols:chat" />
+          </div>
+          <div>
+            <h2>{title}</h2>
+            {description && <p>{description}</p>}
+          </div>
+        </div>
+      </div>
+      
+      <Markdown class="mt-2">
+        <Content />
+      </Markdown>
+    </div>
+  </div>
+
+  <!-- 评论区（糖栗子游客留言区，免登录） -->
+  <div class="mt-4">
+    <TangComments postId="guestbook" />
+  </div>
+</MainGridLayout>

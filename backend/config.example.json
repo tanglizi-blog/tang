@@ -8,6 +8,6 @@
   "allowed_origins": [
     "https://tanglizi-blog.github.io"
   ],
-  "posts_dir": "src/posts",
+  "posts_dir": "src/content/posts",
   "max_comments_per_minute": 4
 }
