@@ -13,9 +13,9 @@ export const profileConfig: ProfileConfig = {
 	// 链接配置
 	links: [
 		{
-			name: "GitHub",
-			icon: "fa7-brands:github",
-			url: "https://github.com/tanglizi-blog",
+			name: "Twitter",
+			icon: "fa7-brands:twitter",
+			url: "https://x.com/",
 			showName: false,
 		},
 		{
