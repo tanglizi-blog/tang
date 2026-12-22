@@ -14,8 +14,8 @@
 
 ## 联系我
 
-- 邮箱：[hello@example.com](mailto:hello@example.com)
-- GitHub：[github.com/tanglizi-blog](https://github.com/tanglizi-blog)
+- 邮箱：[xuewenzip@gmail.com](mailto:xuewenzip@gmail.com)
+- Twitter：[@SSNDeXDH](https://x.com/SSNDeXDH)
 - RSS：[/rss.xml](/rss.xml)
 
 ## 关于内容

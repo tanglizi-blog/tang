@@ -98,13 +98,13 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
 				{
 					name: "Twitter",
 					icon: "fa7-brands:twitter",
-					url: "https://x.com/",
+					url: "https://x.com/SSNDeXDH",
 					showName: false,
 				},
 				{
 					name: "Email",
 					icon: "fa7-solid:envelope",
-					url: "mailto:hello@example.com",
+					url: "mailto:xuewenzip@gmail.com",
 				},
 				{
 					name: "RSS",
