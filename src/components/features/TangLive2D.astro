@@ -1,0 +1,89 @@
+---
+// 糖栗子 · 看板娘（Live2D Widget）
+// 源码：https://github.com/stevenjoezhang/live2d-widget（dist 取自 live2d-widgets@1.0.1）
+// 静态资源自托管在 public/live2d/，模型经 jsDelivr 的 fghrsh/live2d_api 仓库加载。
+// 脚本挂在 Layout 的 <slot /> 之外（Swup 容器之外），切页时看板娘不会被销毁重建。
+import { url } from "@/utils/url-utils";
+import { tangConfig } from "@/config/tangConfig";
+
+const { enable, modelId, tools } = tangConfig.live2d;
+const live2dBase = url("/live2d/");
+---
+
+{
+	enable && (
+		<script
+			is:inline
+			define:vars={{ live2dBase, modelId, tools }}
+		>
+			(function () {
+				if (window.__tangLive2DBooted) return;
+				window.__tangLive2DBooted = true;
+
+				// 移动端不加载模型，节省流量与性能
+				if (window.matchMedia("(max-width: 1023px)").matches) return;
+
+				function loadResource(url, type) {
+					return new Promise(function (resolve, reject) {
+						var tag = document.createElement(type === "css" ? "link" : "script");
+						if (type === "css") {
+							tag.rel = "stylesheet";
+							tag.href = url;
+						} else {
+							tag.type = "module";
+							tag.src = url;
+						}
+						tag.onload = function () { resolve(url); };
+						tag.onerror = function () { reject(new Error("Failed to load " + url)); };
+						document.head.appendChild(tag);
+					});
+				}
+
+				// 模型 CDN 兜底：优先 fastly，失败时尝试其它 jsDelivr 节点
+				var modelCdns = [
+					"https://fastly.jsdelivr.net/gh/fghrsh/live2d_api/",
+					"https://cdn.jsdelivr.net/gh/fghrsh/live2d_api/",
+					"https://gcore.jsdelivr.net/gh/fghrsh/live2d_api/"
+				];
+
+				async function pickModelCdn() {
+					for (var i = 0; i < modelCdns.length; i++) {
+						try {
+							var res = await fetch(modelCdns[i] + "model_list.json", { cache: "force-cache" });
+							if (res.ok) return modelCdns[i];
+						} catch (err) { /* try next */ }
+					}
+					return modelCdns[0];
+				}
+
+				Promise.all([
+					loadResource(live2dBase + "waifu.css", "css"),
+					loadResource(live2dBase + "waifu-tips.js", "js"),
+					pickModelCdn()
+				])
+					.then(function (results) {
+						if (typeof window.initWidget !== "function") {
+							console.warn("[TangLive2D] initWidget 未就绪，跳过加载");
+							return;
+						}
+						var cdnPath = results[2];
+						window.initWidget({
+							waifuPath: live2dBase + "waifu-tips.json",
+							cdnPath: cdnPath,
+							cubism2Path: live2dBase + "live2d.min.js",
+							cubism5Path: "https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js",
+							modelId: modelId,
+							tools: tools,
+							showToggleAfterQuit: true,
+							drag: false,
+							logLevel: "warn"
+						});
+
+					})
+					.catch(function (err) {
+						console.warn("[TangLive2D] 加载失败：", err);
+					});
+			})();
+		</script>
+	)
+}

@@ -11,6 +11,7 @@ import GithubCardManager from "@components/features/GithubCardManager.astro";
 import MusicManager from "@components/features/MusicManager.astro";
 import MusicPlayerView from "@components/features/MusicPlayerView.astro";
 import SakuraEffect from "@components/features/SakuraEffect.astro";
+import TangLive2D from "@components/features/TangLive2D.astro";
 import TangMusicPlayer from "@components/features/TangMusicPlayer.astro";
 import TangSnowfall from "@components/features/TangSnowfall.astro";
 import WavesEffect from "@components/features/WavesEffect.astro";
@@ -569,6 +570,8 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
     <!-- 糖栗子：背景音乐播放器（糖栗子电台）与冬日飘雪，位于 Swup 容器之外 -->
     <TangMusicPlayer />
     <TangSnowfall />
+    <!-- 糖栗子：左下角看板娘（Live2D Widget），同样位于 Swup 容器之外 -->
+    <TangLive2D />
 
     <!-- 播放器视图脚本：必须在 <slot /> 之后（解析到它时所有 widget 的 DOM 要已存在），
          且在 MusicManager 之后（swup 重跑按文档顺序，window.__fireflyMusic 得先就位） -->

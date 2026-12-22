@@ -9,4 +9,13 @@ export const tangConfig = {
 	snow: {
 		enable: true,
 	},
+	// 看板娘 Live2D Widget（stevenjoezhang/live2d-widget）
+	// 桌面端固定在左下角，宽度 ≤1023px 的移动端 / 平板不加载；模型经 jsDelivr 的 fghrsh/live2d_api 仓库获取
+	live2d: {
+		enable: true,
+		// 初始模型：0 Pio / 1 Tia / 2 22娘 / 3 33娘 / 4 静久 / 5 海王星系列 / 6 丛云
+		modelId: 0,
+		// 悬浮工具栏：一言、纸飞机小游戏、切换模型、换装、拍照、关闭
+		tools: ["hitokoto", "asteroids", "switch-model", "switch-texture", "photo", "quit"],
+	},
 };
