@@ -99,7 +99,7 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
 					name: "Twitter",
 					icon: "fa7-brands:twitter",
 					url: "https://x.com/",
-					showName: true,
+					showName: false,
 				},
 				{
 					name: "Email",
