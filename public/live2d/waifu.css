@@ -366,10 +366,53 @@
 	fill: #06130e;
 }
 
-@media (max-width: 1023px) {
-	#waifu,
+/* 手机端：缩小看板娘与气泡，保留工具栏可点按 */
+@media (max-width: 767px) {
+	#live2d {
+		width: 160px;
+		height: 160px;
+	}
+
+	#waifu {
+		opacity: 0.96;
+	}
+
+	#waifu-tips {
+		width: 176px;
+		min-height: 40px;
+		margin: -16px 8px;
+		padding: 5px 9px;
+		border-radius: 11px;
+		font-size: 12px;
+		line-height: 18px;
+	}
+
+	#waifu-tool {
+		gap: 3px;
+		right: -4px;
+		top: 26px;
+	}
+
+	#waifu-tool svg {
+		width: 18px;
+		height: 18px;
+	}
+
 	#waifu-toggle {
-		display: none !important;
+		bottom: 96px;
+		padding: 4px;
+		width: 54px;
+	}
+
+	#waifu-toggle.waifu-toggle-active {
+		margin-left: -46px;
+	}
+}
+
+/* 触屏设备没有 hover，工具栏保持可见便于点按 */
+@media (hover: none) {
+	#waifu-tool {
+		opacity: 0.9;
 	}
 }
 

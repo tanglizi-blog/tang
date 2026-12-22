@@ -20,8 +20,7 @@ const live2dBase = url("/live2d/");
 				if (window.__tangLive2DBooted) return;
 				window.__tangLive2DBooted = true;
 
-				// 移动端不加载模型，节省流量与性能
-				if (window.matchMedia("(max-width: 1023px)").matches) return;
+				// 桌面、平板与手机端均加载；小屏尺寸与气泡由 waifu.css 的媒体查询适配
 
 				function loadResource(url, type) {
 					return new Promise(function (resolve, reject) {
