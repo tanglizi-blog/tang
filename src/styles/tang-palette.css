@@ -1,0 +1,153 @@
+/* ==========================================================================
+   森林绿 × 薄荷绿配色（对齐参考站点的深绿卡片 + 薄荷强调色）
+   - 浅色：鼠尾草白底 + 墨绿正文 + 翡翠绿主色
+   - 暗色：墨绿黑底 #0a100e + 深绿卡片 #161f1c + 薄荷绿主色 #3cc897
+   - 只覆盖 Firefly 主题令牌，不侵入组件逻辑；加载顺序在 variables.styl 之后
+   ========================================================================== */
+
+:root:not(.dark) {
+  --primary: #1f9d78;
+  --page-bg: #eef4f0;
+  --card-bg: #ffffff;
+  --card-bg-transparent: rgb(255 255 255 / var(--card-transparent-opacity, 0.68));
+
+  --deep-text: #13231d;
+  --title-active: #16795d;
+
+  --btn-content: #1b876a;
+  --btn-regular-bg: #e0f0e9;
+  --btn-regular-bg-hover: #d1e9de;
+  --btn-regular-bg-active: #c2e1d2;
+
+  --btn-plain-bg-hover: #e7f3ed;
+  --btn-plain-bg-active: #f0f8f4;
+
+  --btn-card-bg-hover: #f5fbf8;
+  --btn-card-bg-active: #e2f2ea;
+
+  --line-divider: rgba(18, 64, 48, 0.08);
+  --line-color: rgba(18, 64, 48, 0.10);
+  --meta-divider: rgba(18, 64, 48, 0.18);
+  --content-meta: rgba(21, 56, 44, 0.62);
+
+  --inline-code-bg: var(--btn-regular-bg);
+  --inline-code-color: var(--btn-content);
+  --muted: #e8f3ee;
+  --selection-bg: #c9e9db;
+
+  --codeblock-bg: #101d18;
+  --codeblock-topbar-bg: #1a2d25;
+  --license-block-bg: rgba(18, 64, 48, 0.035);
+
+  --link-underline: #b9e2d2;
+  --link-hover: #dcf3e9;
+  --link-active: #c9ebde;
+
+  --float-panel-bg: #ffffff;
+
+  --toc-badge-bg: #d6efe4;
+  --toc-btn-hover: #e2f3ec;
+  --toc-btn-active: #d0ebdf;
+  --toc-indicator-bg: #e5f2ec;
+  --toc-item-active: #1f9d78;
+
+  --l2d-msg-bg: #1f9d78;
+}
+
+:root.dark {
+  --primary: #3cc897;
+  --page-bg: #0a100e;
+  --card-bg: #161f1c;
+  --card-bg-transparent: rgb(22 31 28 / var(--card-transparent-opacity, 0.72));
+
+  --navbar-glass-highlight: rgba(190, 236, 218, 0.06);
+  --navbar-glass-hairline: rgba(190, 236, 218, 0.10);
+
+  --deep-text: #e8ecea;
+  --title-active: #5ad4a8;
+
+  --btn-content: #86dcbc;
+  --btn-regular-bg: #1d2e27;
+  --btn-regular-bg-hover: #243a31;
+  --btn-regular-bg-active: #2b463b;
+
+  --btn-plain-bg-hover: #1a2924;
+  --btn-plain-bg-active: #15211d;
+
+  --btn-card-bg-hover: #1c2a25;
+  --btn-card-bg-active: #22352e;
+
+  --line-divider: rgba(96, 164, 136, 0.16);
+  --line-color: rgba(96, 164, 136, 0.18);
+  --meta-divider: rgba(163, 214, 194, 0.22);
+  --content-meta: rgba(206, 224, 217, 0.62);
+
+  --muted: #1a2822;
+  --selection-bg: #24493c;
+
+  --codeblock-bg: #0d1512;
+  --codeblock-topbar-bg: #16241f;
+  --license-block-bg: #101a16;
+
+  --link-underline: #2b6e58;
+  --link-hover: #1e382f;
+  --link-active: #1a3029;
+
+  --float-panel-bg: #101915;
+
+  --toc-badge-bg: #1d2e27;
+  --toc-btn-hover: #1a2924;
+  --toc-btn-active: #21362e;
+  --toc-indicator-bg: #1b2c25;
+  --toc-item-active: #3cc897;
+
+  --l2d-msg-bg: #1f3a31;
+}
+
+/* 暗色卡片内正文与次级文字稍偏绿白，贴合参考图 */
+:root.dark {
+  color-scheme: dark;
+}
+
+:root.dark ::selection {
+  background: rgba(60, 200, 151, 0.28);
+  color: #f2fbf7;
+}
+
+:root:not(.dark) ::selection {
+  background: rgba(60, 200, 151, 0.22);
+  color: #10231c;
+}
+
+/* 暗色分类 / 标签胶囊：更接近参考图的深绿底 + 薄荷字 */
+:root.dark .category-pill,
+:root.dark .tag-item {
+  background: #1d3129;
+  border-color: rgba(92, 208, 164, 0.14);
+  color: #8fe2c3;
+}
+
+:root.dark .category-pill:hover,
+:root.dark .tag-item:hover {
+  background: #243e34;
+  border-color: rgba(92, 208, 164, 0.28);
+  color: #a9ecd2;
+}
+
+:root.dark .category-pill[data-active],
+:root.dark .category-pill[data-soft-active] {
+  background: rgba(60, 200, 151, 0.18);
+  border-color: rgba(60, 200, 151, 0.3);
+  color: #b4f0d9;
+}
+
+:root.dark .category-pill .pill-count,
+:root.dark .tag-item .tag-count-badge {
+  background: rgba(60, 200, 151, 0.14);
+  color: inherit;
+}
+
+/* 参考图的墨绿底细滚动条 */
+:root.dark * {
+  scrollbar-color: rgba(120, 190, 162, 0.35) transparent;
+}

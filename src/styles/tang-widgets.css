@@ -1,6 +1,6 @@
 /* ==========================================================================
    糖栗子 · 旧站功能样式移植（留言区 / 糖栗子电台 / 暖阳光瓣）
-   - 原样式来自 Eleventy 站的 style.css 第 10、11 节，配色对齐壁纸的暖粉与奶油色
+   - 原样式来自 Eleventy 站的 style.css 第 10、11 节，配色对齐全站森林绿 × 薄荷绿主题
    - 变量映射到 Firefly 主题令牌（--page-bg / --card-bg / --deep-text / --line-color ...）
    - 暗色选择器由 :root[data-theme="dark"] 改为 Firefly 的 :root.dark
    ========================================================================== */
@@ -32,19 +32,19 @@
   --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, "Times New Roman", serif;
   --font-mono: ui-monospace, "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
 
-  /* 暖粉奶油配色（与壁纸的玫瑰粉 / 奶油 / 青绿点缀呼应，对应 themeColor.hue: 355） */
-  --ink: #261d21;
-  --ink-soft: #63525a;
-  --ink-faint: #79666e;
-  --line: #eadfe3;
-  --line-strong: #dbc9d0;
-  --accent: #c74f7c;
-  --accent-strong: #ab3a64;
-  --accent-soft: #fbe3ec;
-  --accent-ghost: rgba(199, 79, 124, 0.08);
-  --on-accent: #fffafc;
-  --chestnut-shell: #9b4a68;
-  --winter-ice-strong: #4e8b93;
+  /* 森林绿 × 薄荷绿配色（对应 themeColor.hue: 162，与 tang-palette.css 一致） */
+  --ink: #14231d;
+  --ink-soft: #4b6259;
+  --ink-faint: #6c8378;
+  --line: #dbe9e2;
+  --line-strong: #c3dbcf;
+  --accent: #1f9d78;
+  --accent-strong: #157a5f;
+  --accent-soft: #dff3ea;
+  --accent-ghost: rgba(31, 157, 120, 0.08);
+  --on-accent: #f6fffb;
+  --chestnut-shell: #1b7f66;
+  --winter-ice-strong: #3a9d87;
 
   --shadow-sm: 0 1px 2px rgba(38, 29, 33, 0.05), 0 8px 22px -12px rgba(38, 29, 33, 0.16);
   --shadow-md: 0 2px 4px rgba(38, 29, 33, 0.05), 0 22px 44px -18px rgba(38, 29, 33, 0.26);
@@ -57,43 +57,43 @@
 }
 
 #comments {
-  --bg: #fdf4f6;
-  --bg-elev: #fffafb;
+  --bg: #f1f7f4;
+  --bg-elev: #fbfdfc;
 }
 
 :root.dark #musicPlayer,
 :root.dark #comments {
-  --ink: #f1e7eb;
-  --ink-soft: #bfaeb5;
-  --ink-faint: #a18e96;
+  --ink: #e8ecea;
+  --ink-soft: #b3c8bf;
+  --ink-faint: #8aa196;
   --line: rgba(255, 255, 255, 0.12);
   --line-strong: rgba(255, 255, 255, 0.2);
-  --accent: #f58ab2;
-  --accent-strong: #ffa8c8;
-  --accent-soft: #3d2430;
-  --accent-ghost: rgba(245, 138, 178, 0.12);
-  --on-accent: #26131b;
-  --chestnut-shell: #d98aa8;
-  --winter-ice-strong: #8dc2c8;
+  --accent: #3cc897;
+  --accent-strong: #69dcb0;
+  --accent-soft: #1c3a31;
+  --accent-ghost: rgba(60, 200, 151, 0.12);
+  --on-accent: #06130e;
+  --chestnut-shell: #66d0ab;
+  --winter-ice-strong: #86cfc0;
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 26px -14px rgba(0, 0, 0, 0.55);
   --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.45), 0 26px 48px -22px rgba(0, 0, 0, 0.7);
 }
 
 :root.dark #comments {
-  --bg: rgba(0, 0, 0, 0.2);
-  --bg-elev: rgba(255, 247, 250, 0.05);
+  --bg: rgba(8, 15, 13, 0.25);
+  --bg-elev: rgba(190, 236, 218, 0.05);
 }
 
 /* ---------- 暖阳光瓣画布（柔粉花瓣 + 暖光微尘） ---------- */
 :root {
-  --snow-flake: rgba(236, 130, 162, 0.58);
-  --snow-soft: rgba(255, 214, 222, 0.55);
+  --snow-flake: rgba(118, 212, 172, 0.52);
+  --snow-soft: rgba(204, 240, 224, 0.5);
 }
 
 :root.dark {
-  --snow-flake: rgba(255, 176, 201, 0.55);
-  --snow-soft: rgba(255, 226, 204, 0.42);
+  --snow-flake: rgba(124, 224, 184, 0.5);
+  --snow-soft: rgba(196, 236, 218, 0.4);
 }
 
 #snowfall.snowfall {
@@ -134,7 +134,7 @@
 #comments .btn-primary {
   background: var(--accent);
   color: var(--on-accent);
-  box-shadow: 0 10px 22px -12px rgba(199, 79, 124, 0.7);
+  box-shadow: 0 10px 22px -12px rgba(31, 157, 120, 0.45);
 }
 
 #comments .btn-primary:hover {
@@ -450,7 +450,7 @@
   width: 0;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--accent), #f2a98b);
+  background: linear-gradient(90deg, var(--accent), #7fd8b8);
   transition: width 0.18s linear;
 }
 
@@ -506,7 +506,7 @@
   border-radius: 50%;
   background: var(--accent);
   color: var(--on-accent);
-  box-shadow: 0 8px 18px -8px rgba(199, 79, 124, 0.72);
+  box-shadow: 0 8px 18px -8px rgba(31, 157, 120, 0.5);
   cursor: pointer;
   transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
 }
@@ -514,7 +514,7 @@
 .music-play:hover {
   background: var(--accent-strong);
   transform: translateY(-1px);
-  box-shadow: 0 10px 22px -8px rgba(199, 79, 124, 0.78);
+  box-shadow: 0 10px 22px -8px rgba(31, 157, 120, 0.55);
 }
 
 .music-play:active {
@@ -1138,7 +1138,7 @@
   width: 100%;
   max-height: min(72vh, 620px);
   border-radius: 10px;
-  background: #0e0c0a;
+  background: #07110d;
   outline: none;
 }
 
@@ -1161,8 +1161,8 @@
   color: var(--primary);
 }
 
-/* ---------- 首页横幅：宋体字标 + 文楷副标题（与 Logo、暖粉壁纸协调） ---------- */
-/* 主标题：奶油白→暖粉渐变 + 玫瑰梅子色立体投影，呼应 Logo 的奶油字与粉底 */
+/* ---------- 首页横幅：宋体字标 + 文楷副标题（墨绿 × 薄荷绿主题） ---------- */
+/* 主标题：奶白→薄荷绿渐变 + 深墨绿立体投影 */
 html[data-wallpaper-mode="banner"] .banner-home-text-overlay .banner-title,
 html[data-wallpaper-mode="fullscreen"] .banner-home-text-overlay .banner-title,
 .banner-home-text-overlay .banner-title {
@@ -1171,16 +1171,16 @@ html[data-wallpaper-mode="fullscreen"] .banner-home-text-overlay .banner-title,
   letter-spacing: 0.08em;
   padding-left: 0.08em;
   line-height: 1.08;
-  color: #fff8ee !important;
-  background: linear-gradient(180deg, #fffdf7 0%, #fff3e6 52%, #ffd7de 100%);
+  color: #f6fff9 !important;
+  background: linear-gradient(180deg, #fbfffd 0%, #eafaf2 50%, #a9ecd1 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   text-shadow: none !important;
-  filter: drop-shadow(0 2px 0 rgba(136, 56, 86, 0.8)) drop-shadow(0 5px 14px rgba(52, 20, 36, 0.58)) drop-shadow(0 12px 30px rgba(52, 20, 36, 0.36));
+  filter: drop-shadow(0 2px 0 rgba(12, 74, 56, 0.78)) drop-shadow(0 5px 14px rgba(3, 16, 12, 0.6)) drop-shadow(0 12px 30px rgba(3, 16, 12, 0.4));
 }
 
-/* 副标题：暖奶油色手写楷体，柔和投影压住壁纸细节，不抢主标题 */
+/* 副标题：浅奶白手写楷体，柔和投影压住壁纸细节，不抢主标题 */
 html[data-wallpaper-mode="banner"] .banner-home-text-overlay .banner-subtitle,
 html[data-wallpaper-mode="fullscreen"] .banner-home-text-overlay .banner-subtitle,
 .banner-home-text-overlay .banner-subtitle {
@@ -1188,8 +1188,8 @@ html[data-wallpaper-mode="fullscreen"] .banner-home-text-overlay .banner-subtitl
   font-weight: 400 !important;
   letter-spacing: 0.12em;
   padding-left: 0.12em;
-  color: #fff3ee !important;
-  text-shadow: 0 1px 2px rgba(58, 26, 40, 0.9), 0 3px 14px rgba(58, 26, 40, 0.62), 0 0 24px rgba(255, 214, 220, 0.18) !important;
+  color: #effbf5 !important;
+  text-shadow: 0 1px 2px rgba(4, 24, 18, 0.9), 0 3px 14px rgba(4, 24, 18, 0.62), 0 0 24px rgba(180, 246, 218, 0.18) !important;
 }
 
 /* 内页横幅标题（文章页 / 归档 / 关于 / 留言等）：与首页字标、导航栏统一为宋体 */
@@ -1201,33 +1201,33 @@ html[data-wallpaper-mode="banner"] .banner-post-title,
   letter-spacing: 0.04em;
 }
 
-/* 文章页横幅标题：仍用暖梅子色柔和暗影保证亮壁纸上的可读性 */
+/* 文章页横幅标题：墨绿柔和暗影保证亮壁纸上的可读性 */
 html[data-wallpaper-mode="banner"] .banner-post-title,
 .banner-post-title {
-  text-shadow: 0 2px 4px rgba(46, 24, 34, 0.66), 0 5px 26px rgba(46, 24, 34, 0.55);
+  text-shadow: 0 2px 4px rgba(4, 22, 16, 0.66), 0 5px 26px rgba(4, 22, 16, 0.55);
 }
 
-/* 打字机光标：用壁纸里的柔粉，替代突兀的纯白竖线 */
+/* 打字机光标：薄荷绿，替代突兀的纯白竖线 */
 #banner-subtitle .typewriter::after {
-  color: #ffcfd9;
+  color: #9fe9cd;
   opacity: 0.85;
   margin-left: 0.08em;
 }
 
-/* 首页横幅下方的链接按钮：暖奶油玻璃 + 同一套梅子色投影 */
+/* 首页横幅下方的链接按钮：奶白玻璃 + 墨绿投影 */
 .banner-home-text-overlay .banner-link {
-  color: #fff6f0;
-  background: rgba(255, 246, 240, 0.16);
-  border-color: rgba(255, 232, 235, 0.34);
-  box-shadow: 0 6px 18px rgba(52, 20, 36, 0.22);
+  color: #f4fcf8;
+  background: rgba(244, 252, 248, 0.16);
+  border-color: rgba(208, 244, 228, 0.34);
+  box-shadow: 0 6px 18px rgba(3, 16, 12, 0.22);
 }
 
 .banner-home-text-overlay .banner-link:hover {
-  background: rgba(255, 236, 238, 0.3);
-  border-color: rgba(255, 246, 240, 0.56);
+  background: rgba(226, 249, 238, 0.3);
+  border-color: rgba(244, 252, 248, 0.56);
 }
 
-/* ---------- 导航栏：与暖粉奶油壁纸协调 ---------- */
+/* ---------- 导航栏：与森林绿主题协调 ---------- */
 /* 品牌标题：衬线字与 Logo 的「糖」呼应 */
 #navbar .navbar-title {
   font-family: "Tang Wordmark", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
@@ -1235,30 +1235,30 @@ html[data-wallpaper-mode="banner"] .banner-post-title,
   font-size: 1.06rem;
   letter-spacing: 0.06em;
   line-height: 1;
-  color: #3a2530;
+  color: #12241d;
 }
 
 :root.dark #navbar .navbar-title {
-  color: #fff4ef;
-  text-shadow: 0 1px 10px rgba(70, 30, 48, 0.35);
+  color: #effaf5;
+  text-shadow: 0 1px 10px rgba(3, 18, 13, 0.5);
 }
 
-/* 半透明毛玻璃：暗色改为暖玫瑰紫调，避免青绿壁纸透上来发灰发棕 */
+/* 半透明毛玻璃：浅色为鼠尾草白、暗色为墨绿玻璃，与森林绿主题统一 */
 html:root:not(.dark)[data-has-wallpaper] #navbar[data-transparent-mode="semi"]>div,
 html:root:not(.dark)[data-has-wallpaper] #navbar[data-transparent-mode="semi"][data-is-home="true"]>div {
-  background: color-mix(in oklch, oklch(0.985 0.014 355) 56%, transparent) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1px 0 rgba(120, 74, 92, 0.08) !important;
+  background: color-mix(in oklch, oklch(0.985 0.012 162) 56%, transparent) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1px 0 rgba(24, 92, 70, 0.10) !important;
 }
 
 html:root.dark[data-has-wallpaper] #navbar[data-transparent-mode="semi"]>div,
 html:root.dark[data-has-wallpaper] #navbar[data-transparent-mode="semi"][data-is-home="true"]>div {
-  background: color-mix(in oklch, oklch(0.3 0.04 355) 58%, transparent) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 232, 238, 0.1), 0 1px 0 rgba(255, 232, 238, 0.06) !important;
+  background: color-mix(in oklch, oklch(0.19 0.022 162) 72%, transparent) !important;
+  box-shadow: inset 0 1px 0 rgba(190, 236, 218, 0.1), 0 1px 0 rgba(190, 236, 218, 0.06) !important;
 }
 
-/* 暗色浮动面板（搜索/设置/音乐/下拉）同样偏暖 */
+/* 暗色浮动面板（搜索/设置/音乐/下拉）同样采用墨绿玻璃 */
 :root.dark:not([data-wallpaper-mode="none"])[data-has-wallpaper] :is(.dropdown-content, .float-panel),
 :root.dark:not([data-wallpaper-mode="none"]) body.wallpaper-transparent :is(.dropdown-content, .float-panel) {
-  background: rgba(35, 23, 30, 0.66) !important;
-  border-color: rgba(255, 226, 235, 0.12) !important;
+  background: rgba(10, 18, 15, 0.82) !important;
+  border-color: rgba(150, 220, 194, 0.14) !important;
 }

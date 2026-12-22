@@ -26,7 +26,7 @@
   var elapsed = 0;
   var rafId = 0;
   var resizeTimer = 0;
-  var colors = { petal: "rgba(236, 130, 162, 0.55)", mote: "rgba(255, 214, 222, 0.5)" };
+  var colors = { petal: "rgba(118, 212, 172, 0.52)", mote: "rgba(204, 240, 224, 0.5)" };
 
   function clamp(value, min, max) {
     return Math.max(min, Math.min(max, value));
