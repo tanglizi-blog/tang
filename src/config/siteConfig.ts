@@ -111,12 +111,9 @@ export const siteConfig: SiteConfig = {
 		// image 和 url 类型可额外设置 valueDark，用于暗色模式下显示另一张图片，不设置则亮暗色共用 value
 		// 例如: { type: "image", value: "assets/images/logo.png", valueDark: "assets/images/logo-dark.png", alt: "Logo" }
 		// 使用 Astro 图标库时不需要设置 valueDark，图标会自动跟随主题亮暗色切换
-		logo: {
-			type: "image",
-			value: "assets/images/logo/tang-light.png",
-			valueDark: "assets/images/logo/tang-dark.png",
-			alt: "糖栗子",
-		},
+		// 导航栏 Logo：已按要求去除粉色「糖」图标，仅保留「糖栗子」站名
+		// 如需恢复可配置：{ type: "image", value: "assets/images/logo/tang-light.png", valueDark: "assets/images/logo/tang-dark.png", alt: "糖栗子" }
+		logo: undefined,
 		// 导航栏标题
 		title: "糖栗子",
 		// 全宽导航栏，导航栏是否占满屏幕宽度

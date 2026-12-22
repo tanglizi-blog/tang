@@ -1,6 +1,5 @@
 ---
 import { Icon } from "astro-icon/components";
-import ImageWrapper from "@/components/common/ImageWrapper.astro";
 import { profileConfig } from "@/config/profileConfig";
 import { encodeMailto, MAILTO_ONCLICK_SCRIPT } from "@/utils/email-utils";
 import { url } from "@/utils/url-utils";
@@ -14,33 +13,7 @@ const className = Astro.props.class;
 ---
 
 <div class:list={["card-base", "p-3", className]} style={style}>
-  <a
-    aria-label="Go to About Page"
-    href={url("/about/")}
-    class="group block relative mx-auto mt-1 lg:mx-0 lg:mt-0 mb-3
-       max-w-48 lg:max-w-none overflow-hidden rounded-2xl ring-1 ring-black/5 dark:ring-white/10
-       shadow-[0_16px_34px_-20px_rgba(166,66,102,0.6)] active:scale-95"
-  >
-    <div
-      class="absolute transition pointer-events-none group-hover:bg-black/30 group-active:bg-black/50
-        w-full h-full z-50 flex items-center justify-center"
-    >
-      <Icon
-        name="fa7-regular:address-card"
-        class="transition opacity-0 scale-90 group-hover:scale-100 group-hover:opacity-100 text-white text-5xl"
-      />
-    </div>
-    <ImageWrapper
-      src={profileConfig.avatar || ""}
-      alt="Profile Image of the Author"
-      class="profile-avatar-image mx-auto lg:w-full h-full lg:mt-0"
-      loading="eager"
-      fetchpriority="high"
-      widths={[350]}
-      sizes="350px"
-    />
-  </a>
-  <div class="px-2">
+  <div class="px-2 pt-1">
     <div
       class="font-bold text-xl text-center mb-1 dark:text-neutral-50 transition"
     >
