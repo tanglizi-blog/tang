@@ -145,10 +145,11 @@ const stats = [
   function updateDynamicStats() {
     const today = new Date();
 
-    // 更新运行天数
-    const startDate = new Date(siteStartDate);
-    const diffTime = Math.abs(today.getTime() - startDate.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    // 更新运行天数（按本地自然日计算，避免当天因小时数被多算一天）
+    const [startYear, startMonth, startDay] = siteStartDate.split("-").map(Number);
+    const startDate = new Date(startYear, (startMonth || 1) - 1, startDay || 1);
+    const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const diffDays = Math.max(0, Math.round((todayMidnight.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)));
 
     const runningDaysElements = document.querySelectorAll('[data-stat-id="running-days"]');
     runningDaysElements.forEach((element) => {
