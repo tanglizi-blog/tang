@@ -1,12 +1,13 @@
 ---
-title: 用「点餐」理解 JavaScript 的异步
-published: 2026-11-26
-description: 回调、Promise、async/await 看起来越来越花哨，内核其实只有一个：别傻站在柜台前等。用快餐店点餐来理解它们。
-tags: [技术, JavaScript]
-category: 技术
-image: ./images/cover-code.webp
+title: "用「点餐」理解 JavaScript 的异步"
+published: 2026-12-24
+description: "回调、Promise、async/await 看起来越来越花哨，内核其实只有一个：别傻站在柜台前等。用快餐店点餐来理解它们。"
+tags: ["技术", "JavaScript"]
+category: "技术"
+image: "./images/cover-code.webp"
 draft: true
 ---
+
 很多人学 JavaScript 时，都在「异步」这里卡过壳。其实把场景换成快餐店点餐，事情一下就清楚了。
 
 ## 同步：站在柜台前等出餐
