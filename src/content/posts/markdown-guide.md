@@ -1,12 +1,13 @@
 ---
-title: 博客使用指南：如何写一篇新文章
-published: 2026-12-10
-description: 从新建文章到自动上线，这份指南写给未来的自己：怎么用 Markdown 写文章，怎么在后台编辑，怎么让 GitHub 自动发布。
-tags: [教程, 博客]
-category: 指南
-image: ./images/cover-chestnut.webp
+title: "博客使用指南：如何写一篇新文章"
+published: 2026-12-21
+description: "从新建文章到自动上线，这份指南写给未来的自己：怎么用 Markdown 写文章，怎么在后台编辑，怎么让 GitHub 自动发布。"
+tags: ["教程", "博客"]
+category: "指南"
+image: "./images/cover-chestnut.webp"
 draft: false
 ---
+
 这篇既是示例，也是说明书。以后想更新博客时，照着做就行。
 
 ## 新建一篇文章
