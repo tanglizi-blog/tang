@@ -5,7 +5,7 @@ description: 回调、Promise、async/await 看起来越来越花哨，内核其
 tags: [技术, JavaScript]
 category: 技术
 image: ./images/cover-code.webp
-draft: false
+draft: true
 ---
 很多人学 JavaScript 时，都在「异步」这里卡过壳。其实把场景换成快餐店点餐，事情一下就清楚了。
 
