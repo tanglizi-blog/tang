@@ -8,13 +8,15 @@ import { tangConfig } from "@/config/tangConfig";
 
 const { enable, modelId, tools } = tangConfig.live2d;
 const live2dBase = url("/live2d/");
+// 资源版本号：改动 public/live2d/ 下脚本或样式后递增，绕过浏览器/WebView 对旧脚本的强缓存
+const live2dVer = "20261223-2";
 ---
 
 {
 	enable && (
 		<script
 			is:inline
-			define:vars={{ live2dBase, modelId, tools }}
+			define:vars={{ live2dBase, live2dVer, modelId, tools }}
 		>
 			(function () {
 				if (window.__tangLive2DBooted) return;
@@ -56,8 +58,8 @@ const live2dBase = url("/live2d/");
 				}
 
 				Promise.all([
-					loadResource(live2dBase + "waifu.css", "css"),
-					loadResource(live2dBase + "waifu-tips.js", "js"),
+					loadResource(live2dBase + "waifu.css?v=" + live2dVer, "css"),
+					loadResource(live2dBase + "waifu-tips.js?v=" + live2dVer, "js"),
 					pickModelCdn()
 				])
 					.then(function (results) {
@@ -67,9 +69,9 @@ const live2dBase = url("/live2d/");
 						}
 						var cdnPath = results[2];
 						window.initWidget({
-							waifuPath: live2dBase + "waifu-tips.json",
+							waifuPath: live2dBase + "waifu-tips.json?v=" + live2dVer,
 							cdnPath: cdnPath,
-							cubism2Path: live2dBase + "live2d.min.js",
+							cubism2Path: live2dBase + "live2d.min.js?v=" + live2dVer,
 							cubism5Path: "https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js",
 							modelId: modelId,
 							tools: tools,
