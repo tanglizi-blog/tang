@@ -687,6 +687,35 @@
   white-space: nowrap;
 }
 
+.btn-danger {
+  border: 1px solid color-mix(in srgb, #b4412f 34%, var(--line));
+  background: color-mix(in srgb, #b4412f 7%, var(--bg-elev));
+  color: #a53a29;
+}
+
+.btn-danger:hover {
+  border-color: #b4412f;
+  background: color-mix(in srgb, #b4412f 14%, var(--bg-elev));
+  color: #8f2f20;
+}
+
+.btn-danger:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+:root[data-theme="dark"] .btn-danger {
+  border-color: color-mix(in srgb, #e58b7a 38%, var(--line));
+  background: color-mix(in srgb, #e58b7a 10%, var(--bg-elev));
+  color: #f0a191;
+}
+
+:root[data-theme="dark"] .btn-danger:hover {
+  border-color: #e58b7a;
+  background: color-mix(in srgb, #e58b7a 18%, var(--bg-elev));
+  color: #f7b7a8;
+}
+
 .save-btn {
   min-width: 112px;
 }

@@ -289,6 +289,30 @@ def parse_front_matter(text):
     return meta, body
 
 
+def set_front_matter_draft(text, hidden):
+    """只改写原文 front matter 里的 draft 状态，尽量保留其余字段与格式。"""
+    normalized = text.replace("\r\n", "\n").replace("\r", "\n")
+    value = "true" if hidden else "false"
+    if not normalized.startswith("---\n"):
+        return f"---\ndraft: {value}\n---\n\n{normalized.lstrip(chr(10))}"
+    end = normalized.find("\n---\n", 4)
+    if end == -1:
+        if normalized.endswith("\n---"):
+            end = len(normalized) - 4
+        else:
+            return f"---\ndraft: {value}\n---\n\n{normalized}"
+    head_lines = normalized[4:end].split("\n")
+    replaced = False
+    for index, line in enumerate(head_lines):
+        if re.match(r"^draft\s*:", line):
+            head_lines[index] = f"draft: {value}"
+            replaced = True
+            break
+    if not replaced:
+        head_lines.append(f"draft: {value}")
+    return "---\n" + "\n".join(head_lines) + normalized[end:]
+
+
 def post_from_content(filename, text, sha):
     meta, body = parse_front_matter(text)
     title = str(meta.get("title") or filename)
@@ -505,6 +529,76 @@ def github_save_post(token, slug, post, base_sha=None, message=None):
         payload,
     )
     return {"slug": slug, "sha": (data or {}).get("content", {}).get("sha", ""), "created": False}
+
+
+def github_delete_post(token, slug, base_sha=None):
+    path = f"{github_posts_dir()}/{slug}.md"
+    existing = github_get_post(token, slug)
+    if existing is None:
+        raise ApiError(404, "文章不存在或已被删除")
+    current_sha = existing["sha"]
+    if base_sha and base_sha != current_sha:
+        raise ApiError(409, "这篇文章在别处有更新，请刷新文章列表后再删除")
+    title = (existing.get("post") or {}).get("title") or slug
+    payload = {
+        "message": f"删除文章：{title}（来自管理后台）",
+        "sha": current_sha,
+        "branch": CONFIG["branch"],
+    }
+    try:
+        github_api(
+            "DELETE",
+            f"/repos/{CONFIG['repo']}/contents/{urllib.parse.quote(path)}",
+            token,
+            payload,
+        )
+    except ApiError as exc:
+        if exc.status == 404:
+            raise ApiError(404, "文章不存在或已被删除")
+        if exc.status in (409, 422):
+            raise ApiError(409, "这篇文章在别处有更新，请刷新文章列表后再删除")
+        raise
+    return {"slug": slug, "deleted": True}
+
+
+def github_set_post_hidden(token, slug, hidden, base_sha=None):
+    """隐藏或取消隐藏文章：改写 front matter 的 draft 字段，不删除文章文件。"""
+    path = f"{github_posts_dir()}/{slug}.md"
+    existing = github_get_post(token, slug)
+    if existing is None:
+        raise ApiError(404, "文章不存在或已被删除")
+    current_sha = existing["sha"]
+    if base_sha and base_sha != current_sha:
+        raise ApiError(409, "这篇文章在别处有更新，请刷新文章列表后再操作")
+    post = existing.get("post") or {}
+    title = post.get("title") or slug
+    public_fields = {k: post.get(k) for k in ("title", "date", "description", "tags")}
+    public_fields["draft"] = bool(hidden)
+    if bool(post.get("draft")) == bool(hidden):
+        return {"slug": slug, "sha": current_sha, "hidden": bool(hidden), "post": public_fields}
+    updated_content = set_front_matter_draft(existing["content"], hidden)
+    action = "隐藏" if hidden else "取消隐藏"
+    payload = {
+        "message": f"{action}文章：{title}（来自管理后台）",
+        "content": base64.b64encode(updated_content.encode("utf-8")).decode("ascii"),
+        "sha": current_sha,
+        "branch": CONFIG["branch"],
+    }
+    try:
+        status, data = github_api(
+            "PUT",
+            f"/repos/{CONFIG['repo']}/contents/{urllib.parse.quote(path)}",
+            token,
+            payload,
+        )
+    except ApiError as exc:
+        if exc.status == 404:
+            raise ApiError(404, "文章不存在或已被删除")
+        if exc.status in (409, 422):
+            raise ApiError(409, "这篇文章在别处有更新，请刷新文章列表后再操作")
+        raise
+    new_sha = (data or {}).get("content", {}).get("sha", "") or ""
+    return {"slug": slug, "sha": new_sha, "hidden": bool(hidden), "post": public_fields}
 
 
 # ---------------------------------------------------------------------------
@@ -735,10 +829,21 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     raise ApiError(405, "不支持的请求方式")
                 return
-            m = re.fullmatch(r"/api/admin/posts/([a-z0-9-]+)", path)
-            if m and method == "PUT":
-                self.handle_admin_post_save(new=False, slug=m.group(1))
+            m = re.fullmatch(r"/api/admin/posts/([a-z0-9-]+)/hidden", path)
+            if m:
+                if method == "PUT":
+                    self.handle_admin_post_hidden(slug=m.group(1))
+                else:
+                    raise ApiError(405, "不支持的请求方式")
                 return
+            m = re.fullmatch(r"/api/admin/posts/([a-z0-9-]+)", path)
+            if m:
+                if method == "PUT":
+                    self.handle_admin_post_save(new=False, slug=m.group(1))
+                    return
+                if method == "DELETE":
+                    self.handle_admin_post_delete(slug=m.group(1))
+                    return
             if path == "/api/admin/comments" and method == "GET":
                 self.handle_admin_comments_list(query)
                 return
@@ -921,6 +1026,27 @@ class Handler(BaseHTTPRequestHandler):
                 },
             },
         )
+
+    def handle_admin_post_delete(self, slug):
+        session = self.require_admin()
+        if not slug or not SLUG_RE.match(slug):
+            raise ApiError(400, "文章网址名不正确")
+        body = self.read_json()
+        base_sha = str(body.get("base_sha") or "").strip() or None
+        result = github_delete_post(session["github_token"], slug, base_sha=base_sha)
+        self.send_json(200, {"ok": True, **result})
+
+    def handle_admin_post_hidden(self, slug):
+        session = self.require_admin()
+        if not slug or not SLUG_RE.match(slug):
+            raise ApiError(400, "文章网址名不正确")
+        body = self.read_json()
+        hidden = body.get("hidden")
+        if not isinstance(hidden, bool):
+            raise ApiError(400, "隐藏状态不正确")
+        base_sha = str(body.get("base_sha") or "").strip() or None
+        result = github_set_post_hidden(session["github_token"], slug, hidden, base_sha=base_sha)
+        self.send_json(200, {"ok": True, **result})
 
     def handle_admin_comments_list(self, query):
         self.require_admin()

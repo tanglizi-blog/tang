@@ -59,6 +59,10 @@
     editorHeading: $("editorHeading"),
     viewOnline: $("viewOnlineBtn"),
     cancelEdit: $("cancelEditBtn"),
+    deleteBtn: $("deletePostBtn"),
+    deleteLabel: $("deletePostLabel"),
+    hideBtn: $("hidePostBtn"),
+    hideLabel: $("hidePostLabel"),
     saveBtn: $("savePostBtn"),
     saveLabel: $("saveLabel"),
     saveSpinner: $("saveSpinner"),
@@ -90,6 +94,8 @@
   var config = null;
   var md = null;
   var saving = false;
+  var deleting = false;
+  var hiding = false;
   var toastTimer = null;
   var state = {
     user: null,
@@ -464,7 +470,7 @@
       meta.appendChild(dateSpan);
       var status = document.createElement("span");
       status.className = "post-status " + (post.draft ? "is-draft" : "is-published");
-      status.textContent = post.draft ? "草稿" : "已发布";
+      status.textContent = post.draft ? "已隐藏" : "已发布";
       meta.appendChild(status);
       if (post.tags && post.tags.length) {
         var tags = document.createElement("span");
@@ -548,6 +554,9 @@
     if (!post) return;
     el.editorKicker.textContent = (state.isNew ? "New Post" : "编辑文章 · " + post.slug);
     el.editorHeading.textContent = post.title || "未命名文章";
+    el.deleteBtn.hidden = state.isNew || !post.slug;
+    el.hideBtn.hidden = state.isNew || !post.slug;
+    el.hideLabel.textContent = post.draft ? "取消隐藏" : "隐藏文章";
     if (!state.isNew && !post.draft) {
       el.viewOnline.hidden = false;
       el.viewOnline.href = HOME + "posts/" + encodeURIComponent(post.slug) + "/";
@@ -570,6 +579,8 @@
   function showEmptyView() {
     state.current = null;
     state.isNew = false;
+    el.deleteBtn.hidden = true;
+    el.hideBtn.hidden = true;
     showOnly("empty");
     renderPostList();
   }
@@ -613,6 +624,8 @@
     el.editorHeading.textContent = "新建文章";
     el.viewOnline.hidden = true;
     el.viewOnline.removeAttribute("href");
+    el.deleteBtn.hidden = true;
+    el.hideBtn.hidden = true;
     setPreviewMode(false);
     showOnly("editor");
     renderPostList();
@@ -943,7 +956,7 @@
   }
 
   async function savePost() {
-    if (saving || state.view !== "editor") return;
+    if (saving || deleting || hiding || state.view !== "editor") return;
     var payload = validateForm();
     if (!payload) return;
     saving = true;
@@ -965,7 +978,12 @@
         data = await apiFetch("/admin/posts/" + encodeURIComponent(state.current.slug), { method: "PUT", body: updateBody });
       }
       applySavedPost(data);
-      toast(data.created ? "文章已创建并提交发布，约 1 分钟后在博客上线" : "修改已提交发布，约 1 分钟后在博客上线", "success");
+      toast(
+        data.created
+          ? (payload.draft ? "文章已创建并保存为隐藏状态，不会在线上显示" : "文章已创建并提交发布，约 1 分钟后在博客上线")
+          : (payload.draft ? "修改已保存，文章当前为隐藏状态" : "修改已提交发布，约 1 分钟后在博客上线"),
+        "success"
+      );
       loadPosts(true);
     } catch (err) {
       if (handleAuthError(err)) return;
@@ -977,6 +995,102 @@
     } finally {
       saving = false;
       setSavingUi(false);
+    }
+  }
+
+  async function deletePost() {
+    if (saving || deleting || hiding || state.view !== "editor" || state.isNew || !state.current) return;
+    var post = state.current;
+    var title = post.title || post.slug;
+    if (!window.confirm("确定删除文章《" + title + "》吗？\n\n删除后会从 GitHub 仓库移除文章文件并自动重新部署，线上页面约 1 分钟后消失，且无法恢复。")) return;
+    deleting = true;
+    if (el.deleteBtn) el.deleteBtn.disabled = true;
+    if (el.deleteLabel) el.deleteLabel.textContent = "删除中…";
+    try {
+      await apiFetch("/admin/posts/" + encodeURIComponent(post.slug), {
+        method: "DELETE",
+        body: { base_sha: post.sha || "" }
+      });
+      state.posts = state.posts.filter(function (p) { return p.slug !== post.slug; });
+      toast("文章已删除，约 1 分钟后线上移除", "success");
+      if (state.view === "editor") showEmptyView();
+      updateStats();
+      loadPosts(true);
+    } catch (err) {
+      if (handleAuthError(err)) return;
+      if (err.status === 404) {
+        state.posts = state.posts.filter(function (p) { return p.slug !== post.slug; });
+        if (state.current && state.current.slug === post.slug) showEmptyView();
+        updateStats();
+        toast("这篇文章已经不存在，已从列表移除", "success");
+        loadPosts(true);
+      } else if (err.status === 409) {
+        toast("文章在别处有更新，请刷新文章列表后再删除", "error");
+      } else {
+        toast(err.message || "删除失败，请稍后重试", "error");
+      }
+    } finally {
+      deleting = false;
+      if (el.deleteBtn) el.deleteBtn.disabled = false;
+      if (el.deleteLabel) el.deleteLabel.textContent = "删除文章";
+    }
+  }
+
+  async function togglePostHidden() {
+    if (saving || deleting || hiding || state.view !== "editor" || state.isNew || !state.current) return;
+    var post = state.current;
+    var targetHidden = !post.draft;
+    var title = post.title || post.slug;
+    if (targetHidden) {
+      var message = "确定隐藏文章《" + title + "》吗？\n\n隐藏后文章会从首页、归档、标签页和 RSS 中移除，线上页面约 1 分钟后不可访问；文章文件仍保留在仓库中，可以随时取消隐藏恢复。";
+      if (isDirty()) message += "\n\n注意：编辑器中尚未保存的修改不会写入这次隐藏操作，仍会保留在编辑器里。";
+      if (!window.confirm(message)) return;
+    }
+    hiding = true;
+    el.hideBtn.disabled = true;
+    el.hideLabel.textContent = targetHidden ? "隐藏中…" : "恢复中…";
+    try {
+      var data = await apiFetch("/admin/posts/" + encodeURIComponent(post.slug) + "/hidden", {
+        method: "PUT",
+        body: { hidden: targetHidden, base_sha: post.sha || "" }
+      });
+      state.current.draft = targetHidden;
+      state.current.sha = data.sha || state.current.sha;
+      el.draft.checked = targetHidden;
+      try {
+        var baselineData = JSON.parse(state.baseline);
+        baselineData.draft = targetHidden;
+        state.baseline = JSON.stringify(baselineData);
+      } catch (e) {}
+      state.posts.forEach(function (p) {
+        if (p.slug === post.slug) {
+          p.draft = targetHidden;
+          if (data.sha) p.sha = data.sha;
+        }
+      });
+      updateEditorMeta();
+      renderPostList();
+      updateStats();
+      updateDirtyState();
+      toast(targetHidden ? "文章已隐藏，约 1 分钟后从线上移除" : "已取消隐藏，约 1 分钟后重新上线", "success");
+    } catch (err) {
+      if (handleAuthError(err)) return;
+      if (err.status === 404) {
+        state.posts = state.posts.filter(function (p) { return p.slug !== post.slug; });
+        if (state.current && state.current.slug === post.slug) showEmptyView();
+        updateStats();
+        toast("这篇文章已经不存在，已从列表移除", "success");
+        loadPosts(true);
+      } else if (err.status === 409) {
+        toast("文章在别处有更新，请刷新文章列表后再操作", "error");
+      } else {
+        toast(err.message || (targetHidden ? "隐藏失败，请稍后重试" : "取消隐藏失败，请稍后重试"), "error");
+      }
+    } finally {
+      hiding = false;
+      el.hideBtn.disabled = false;
+      if (state.current && state.current.slug === post.slug) updateEditorMeta();
+      else if (el.hideLabel) el.hideLabel.textContent = post.draft ? "取消隐藏" : "隐藏文章";
     }
   }
 
@@ -1410,6 +1524,8 @@
   el.newPostBtn.addEventListener("click", newPost);
   el.emptyNewBtn.addEventListener("click", newPost);
   el.cancelEdit.addEventListener("click", cancelEdit);
+  el.deleteBtn.addEventListener("click", deletePost);
+  el.hideBtn.addEventListener("click", togglePostHidden);
   el.saveBtn.addEventListener("click", savePost);
   el.openCommentsBtn.addEventListener("click", openCommentsView);
   el.commentsBack.addEventListener("click", showEmptyView);
@@ -1476,7 +1592,7 @@
 
   document.addEventListener("keydown", function (event) {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
-      if (state.view === "editor" && !el.editorView.hidden) {
+      if (state.view === "editor" && !el.editorView.hidden && !deleting && !hiding) {
         event.preventDefault();
         savePost();
       }

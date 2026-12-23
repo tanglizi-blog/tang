@@ -14,7 +14,7 @@
 - **暖阳沙龙主题**：`themeColor.hue: 355` 玫瑰粉 + 奶油底色；桌面端三张动漫沙龙横幅（`sunlit-salon-warm/pink/teal.webp`，7 秒淡入轮播）与对应手机竖版壁纸（`sunlit-salon-*-mobile.webp`），4 张同风格文章封面来自壁纸裁切；玫瑰粉方块 Logo、头像与 favicon；公告板、首页副标题、关于页与留言板文案同步为暖阳小店语气。
 - **糖栗子电台**：右下角悬浮按钮 + 可收起播放面板，播放后台「电台管理」里配置的音频直链；支持播放 / 暂停、上一首 / 下一首、音量、进度、跨页续播与跨页面切换不中断（播放器挂在 Swup 容器之外）。
 - **游客留言区**：文章页底部与留言板均可免登录留言（昵称 + 最多 600 字），由小后端存入 SQLite；带蜜罐与频率限制、内容按纯文本转义显示；留言区随 Swup 切页自动重新挂载。
-- **管理员后台**：GitHub 账号登录后在线新建、编辑、预览文章（保存即提交到仓库并触发自动部署），支持草稿、搜索、Markdown 工具条、`::video` 视频直链插入与预览、Ctrl/Cmd + S 保存；内置留言管理与电台管理。
+- **管理员后台**：GitHub 账号登录后在线新建、编辑、删除、隐藏 / 取消隐藏、预览文章（保存即提交到仓库并触发自动部署），支持搜索、Markdown 工具条、`::video` 视频直链插入与预览、Ctrl/Cmd + S 保存；内置留言管理与电台管理。
 - **文章视频直链**：在正文单独一行写 `::video https://example.com/clip.mp4 说明文字` 即可渲染为原生 `<video>` 播放器（`src/plugins/remark-video-directive.mjs`）。
 - **暖阳光瓣**：轻量 Canvas 飘落柔粉花瓣与暖光微尘（`tang-snow.js`，保留 `#snowfall` 与 `tangConfig.snow.enable` 开关），全站固定背景层，随深浅主题切换粉 / 奶油色，页面隐藏时暂停，尊重 `prefers-reduced-motion`。
 - **子路径部署**：默认 `base: /tang/`（可用环境变量 `BASE_PATH` 覆盖），站内链接、Markdown 正文链接、订阅源与静态资源均已适配。
@@ -79,7 +79,8 @@ pnpm preview    # 本地预览构建产物
 
 1. 打开 <https://tanglizi-blog.github.io/tang/admin/>，用博客所有者的 GitHub 账号登录。
 2. 「新建文章」填写标题、链接名（小写字母 / 数字 / 短横线）、日期、标签、摘要与正文；保存后后端会把文件提交到 `src/content/posts/<slug>.md`，触发 GitHub Actions 自动重新构建。
-3. 后台「留言管理」可查看 / 删除读者留言；「电台管理」可添加、改名、删除音频直链，保存后前台「糖栗子电台」立即生效。
+3. 打开一篇文章后，右上角「隐藏文章」可把文章从线上暂时下线（从首页、归档、标签和 RSS 移除，文件保留在仓库，随时可点「取消隐藏」恢复）；「删除文章」会从仓库移除文件并重新部署（会二次确认，删除后不可恢复）。也可以勾选「隐藏文章」后保存。
+4. 后台「留言管理」可查看 / 删除读者留言；「电台管理」可添加、改名、删除音频直链，保存后前台「糖栗子电台」立即生效。
 
 也可以直接手写 Markdown 文件，开头加上 front matter：
 
@@ -112,7 +113,7 @@ draft: false
 
 `backend/` 是一个只用 Python 标准库的小服务（`ThreadingHTTPServer` + SQLite），线上实例：`https://tangblog-service.app.workbuddy.host/api`，前端配置在 `src/config/tangConfig.ts`（`api` 与 `sharecode`）。
 
-- 接口：GitHub OAuth 登录回调、文章列表 / 详情 / 新建 / 更新（GitHub Contents API，写入 `src/content/posts/`，带 base_sha 乐观锁并保留封面 / 分类等字段）、留言增查删（频率限制 + 蜜罐）、电台曲目增删改查。
+- 接口：GitHub OAuth 登录回调、文章列表 / 详情 / 新建 / 更新 / 删除 / 隐藏切换（GitHub Contents API，写入或移除 `src/content/posts/`，带 base_sha 乐观锁并保留封面 / 分类等字段）、留言增查删（频率限制 + 蜜罐）、电台曲目增删改查。
 - 本地运行：复制 `backend/config.example.json` 为 `backend/config.json`，填入 GitHub OAuth App 的 `client_id` / `client_secret`（回调地址 `https://你的站点/tang/admin/`，scope 至少 `public_repo read:user`），然后：
 
   ```bash
